@@ -1,0 +1,132 @@
+[
+ {
+  "type": "house",
+  "name": "House Committee on Natural Resources",
+  "url": "https://naturalresources.house.gov/",
+  "minority_url": "https://republicans-naturalresources.house.gov/",
+  "thomas_id": "HSII",
+  "house_committee_id": "II",
+  "subcommittees": [
+   {
+    "name": "Energy and Mineral Resources",
+    "thomas_id": "06",
+    "address": "1333 LHOB; Washington, DC 20515",
+    "phone": "(202) 225-9297"
+   },
+   {
+    "name": "Federal Lands",
+    "thomas_id": "10",
+    "address": "1329 LHOB; Washington, DC 20515",
+    "phone": "(202) 226-7736"
+   },
+   {
+    "name": "Water, Wildlife and Fisheries",
+    "thomas_id": "13",
+    "address": "1522 LHOB; Washington, DC 20515",
+    "phone": "(202) 225-8331"
+   },
+   {
+    "name": "Indian and Insular Affairs",
+    "thomas_id": "24",
+    "address": "1328 LHOB; Washington, DC 20515",
+    "phone": "(202) 226-9725"
+   },
+   {
+    "name": "Oversight and Investigations",
+    "thomas_id": "15",
+    "address": "1330 LHOB; Washington, DC 20515",
+    "phone": "(202) 225-0500"
+   }
+  ],
+  "address": "1324A LHOB; Washington, DC 20515-6201",
+  "phone": "(202) 225-2761",
+  "jurisdiction": "The House Committee on Natural Resources considers legislation about American energy production, mineral lands and mining, fisheries and wildlife, public lands, oceans, Native Americans, irrigation and reclamation.",
+  "jurisdiction_source": "https://naturalresources.house.gov/about/",
+  "youtube_id": "UCB6LGE5-_i-xxtZxk1_SeTg"
+ },
+ {
+  "type": "senate",
+  "name": "Senate Committee on Commerce, Science, and Transportation",
+  "url": "http://www.commerce.senate.gov/",
+  "thomas_id": "SSCM",
+  "senate_committee_id": "SSCM",
+  "subcommittees": [
+   {
+    "thomas_id": "33",
+    "name": "Aviation, Space, and Innovation"
+   },
+   {
+    "thomas_id": "34",
+    "name": "Telecommunications and Media"
+   },
+   {
+    "thomas_id": "35",
+    "name": "Consumer Protection, Technology, and Data Privacy"
+   },
+   {
+    "thomas_id": "36",
+    "name": "Coast Guard, Maritime, and Fisheries"
+   },
+   {
+    "thomas_id": "37",
+    "name": "Science, Manufacturing, and Competitiveness"
+   },
+   {
+    "thomas_id": "38",
+    "name": "Surface Transportation, Freight, Pipelines, and Safety"
+   },
+   {
+    "thomas_id": "39",
+    "name": "Tourism, Trade, and Export Promotion"
+   }
+  ],
+  "wikipedia": "United States Senate Committee on Commerce, Science and Transportation",
+  "jurisdiction": "The Senate Committee on Commerce, Science, and Transportation has legislative jurisdiction on matters related to science and technology, oceans policy, transportation, communications, and consumer affairs.",
+  "jurisdiction_source": "https://www.commerce.senate.gov/public/index.cfm/jurisdiction"
+ },
+ {
+  "type": "senate",
+  "name": "Senate Committee on Finance",
+  "url": "http://www.finance.senate.gov/",
+  "thomas_id": "SSFI",
+  "senate_committee_id": "SSFI",
+  "subcommittees": [
+   {
+    "name": "Energy, Natural Resources, and Infrastructure",
+    "thomas_id": "12",
+    "wikipedia": "United States Senate Finance Subcommittee on Energy, Natural Resources, and Infrastructure"
+   },
+   {
+    "name": "Health Care",
+    "thomas_id": "10",
+    "wikipedia": "United States Senate Finance Subcommittee on Health Care"
+   },
+   {
+    "name": "International Trade, Customs, and Global Competitiveness",
+    "thomas_id": "13",
+    "wikipedia": "United States Senate Finance Subcommittee on International Trade, Customs, and Global Competitiveness"
+   },
+   {
+    "name": "Fiscal Responsibility and Economic Growth",
+    "thomas_id": "14",
+    "wikipedia": "United States Senate Finance Subcommittee on Fiscal Responsibility and Economic Growth"
+   },
+   {
+    "name": "Taxation and IRS Oversight",
+    "thomas_id": "11",
+    "wikipedia": "United States Senate Finance Subcommittee on Taxation and IRS Oversight"
+   },
+   {
+    "name": "Social Security, Pensions, and Family Policy",
+    "thomas_id": "02",
+    "wikipedia": "United States Senate Finance Subcommittee on Social Security, Pensions, and Family Policy"
+   }
+  ],
+  "rss_url": "http://www.finance.senate.gov/rss/feed/chair/",
+  "minority_rss_url": "http://www.finance.senate.gov/rss/feed/ranking/",
+  "wikipedia": "United States Senate Committee on Finance",
+  "jurisdiction": "The Senate Committee on Finance has legislative jurisdiction on matters relating to taxation, debt, customs, foreign trade, and health programs under the Social Security Act such as Medicare, Medicaid, the Children's Health Insurance Program (CHIP), Temporary Assistance to Needy Families (TANF) and other health and human services programs financed by a specific tax or trust fund.",
+  "jurisdiction_source": "https://www.finance.senate.gov/about/jurisdiction",
+  "youtube_id": "UCqy51oGHjollKBBWV4_iRgQ"
+ }
+]

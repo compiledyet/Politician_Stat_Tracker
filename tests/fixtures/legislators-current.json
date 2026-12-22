@@ -1,0 +1,1242 @@
+[
+ {
+  "id": {
+   "bioguide": "C000127",
+   "thomas": "00172",
+   "lis": "S275",
+   "govtrack": 300018,
+   "opensecrets": "N00007836",
+   "votesmart": 27122,
+   "fec": [
+    "S8WA00194",
+    "H2WA01054"
+   ],
+   "cspan": 26137,
+   "wikipedia": "Maria Cantwell",
+   "house_history": 10608,
+   "ballotpedia": "Maria Cantwell",
+   "maplight": 544,
+   "icpsr": 39310,
+   "wikidata": "Q22250",
+   "google_entity_id": "kg:/m/01x68t",
+   "pictorial": 13398
+  },
+  "name": {
+   "first": "Maria",
+   "last": "Cantwell",
+   "official_full": "Maria Cantwell"
+  },
+  "bio": {
+   "birthday": "1958-10-13",
+   "gender": "F"
+  },
+  "terms": [
+   {
+    "type": "rep",
+    "start": "1993-01-05",
+    "end": "1995-01-03",
+    "state": "WA",
+    "district": 1,
+    "party": "Democrat"
+   },
+   {
+    "type": "sen",
+    "start": "2001-01-03",
+    "end": "2007-01-03",
+    "state": "WA",
+    "class": 1,
+    "party": "Democrat",
+    "url": "http://cantwell.senate.gov"
+   },
+   {
+    "type": "sen",
+    "start": "2007-01-04",
+    "end": "2013-01-03",
+    "state": "WA",
+    "class": 1,
+    "party": "Democrat",
+    "url": "http://cantwell.senate.gov",
+    "address": "311 HART SENATE OFFICE BUILDING WASHINGTON DC 20510",
+    "phone": "202-224-3441",
+    "fax": "202-228-0514",
+    "contact_form": "http://www.cantwell.senate.gov/contact/",
+    "office": "311 Hart Senate Office Building"
+   },
+   {
+    "type": "sen",
+    "start": "2013-01-03",
+    "end": "2019-01-03",
+    "state": "WA",
+    "party": "Democrat",
+    "class": 1,
+    "url": "https://www.cantwell.senate.gov",
+    "address": "511 Hart Senate Office Building Washington DC 20510",
+    "phone": "202-224-3441",
+    "fax": "202-228-0514",
+    "contact_form": "http://www.cantwell.senate.gov/public/index.cfm/email-maria",
+    "office": "511 Hart Senate Office Building",
+    "state_rank": "junior",
+    "rss_url": "http://www.cantwell.senate.gov/public/index.cfm/rss/feed"
+   },
+   {
+    "type": "sen",
+    "start": "2019-01-03",
+    "end": "2025-01-03",
+    "state": "WA",
+    "class": 1,
+    "party": "Democrat",
+    "state_rank": "junior",
+    "url": "https://www.cantwell.senate.gov",
+    "rss_url": "http://www.cantwell.senate.gov/public/index.cfm/rss/feed",
+    "contact_form": "https://www.cantwell.senate.gov/public/index.cfm/email-maria",
+    "address": "511 Hart Senate Office Building Washington DC 20510",
+    "office": "511 Hart Senate Office Building",
+    "phone": "202-224-3441"
+   },
+   {
+    "type": "sen",
+    "start": "2025-01-03",
+    "end": "2031-01-03",
+    "state": "WA",
+    "class": 1,
+    "state_rank": "junior",
+    "party": "Democrat",
+    "url": "https://www.cantwell.senate.gov",
+    "rss_url": "http://www.cantwell.senate.gov/public/index.cfm/rss/feed",
+    "contact_form": "https://www.cantwell.senate.gov/public/index.cfm/email-maria",
+    "address": "511 Hart Senate Office Building Washington DC 20510",
+    "office": "511 Hart Senate Office Building",
+    "phone": "202-224-3441"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "B000944",
+   "thomas": "00136",
+   "lis": "S307",
+   "govtrack": 400050,
+   "opensecrets": "N00003535",
+   "votesmart": 27018,
+   "fec": [
+    "H2OH13033",
+    "S6OH00163"
+   ],
+   "cspan": 5051,
+   "wikipedia": "Sherrod Brown",
+   "house_history": 9996,
+   "ballotpedia": "Sherrod Brown",
+   "maplight": 168,
+   "icpsr": 29389,
+   "wikidata": "Q381880",
+   "google_entity_id": "kg:/m/034s80",
+   "pictorial": 13413
+  },
+  "name": {
+   "first": "Sherrod",
+   "last": "Brown",
+   "official_full": "Sherrod Brown"
+  },
+  "bio": {
+   "birthday": "1952-11-09",
+   "gender": "M"
+  },
+  "terms": [
+   {
+    "type": "rep",
+    "start": "1993-01-05",
+    "end": "1995-01-03",
+    "state": "OH",
+    "district": 13,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1995-01-04",
+    "end": "1997-01-03",
+    "state": "OH",
+    "district": 13,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1997-01-07",
+    "end": "1999-01-03",
+    "state": "OH",
+    "district": 13,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1999-01-06",
+    "end": "2001-01-03",
+    "state": "OH",
+    "district": 13,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "2001-01-03",
+    "end": "2003-01-03",
+    "state": "OH",
+    "district": 13,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "2003-01-07",
+    "end": "2005-01-03",
+    "state": "OH",
+    "district": 13,
+    "party": "Democrat",
+    "url": "http://www.house.gov/sherrodbrown"
+   },
+   {
+    "type": "rep",
+    "start": "2005-01-04",
+    "end": "2007-01-03",
+    "state": "OH",
+    "district": 13,
+    "party": "Democrat",
+    "url": "http://www.house.gov/sherrodbrown"
+   },
+   {
+    "type": "sen",
+    "start": "2007-01-04",
+    "end": "2013-01-03",
+    "state": "OH",
+    "class": 1,
+    "party": "Democrat",
+    "url": "http://brown.senate.gov/",
+    "address": "713 HART SENATE OFFICE BUILDING WASHINGTON DC 20510",
+    "phone": "202-224-2315",
+    "fax": "202-228-6321",
+    "contact_form": "http://www.brown.senate.gov/contact/",
+    "office": "713 Hart Senate Office Building"
+   },
+   {
+    "type": "sen",
+    "start": "2013-01-03",
+    "end": "2019-01-03",
+    "state": "OH",
+    "party": "Democrat",
+    "class": 1,
+    "url": "https://www.brown.senate.gov",
+    "address": "713 Hart Senate Office Building Washington DC 20510",
+    "phone": "202-224-2315",
+    "fax": "202-228-6321",
+    "contact_form": "http://www.brown.senate.gov/contact/",
+    "office": "713 Hart Senate Office Building",
+    "state_rank": "senior",
+    "rss_url": "http://www.brown.senate.gov/rss/feeds/?type=all&amp;"
+   },
+   {
+    "type": "sen",
+    "start": "2019-01-03",
+    "end": "2025-01-03",
+    "state": "OH",
+    "class": 1,
+    "party": "Democrat",
+    "state_rank": "senior",
+    "url": "https://www.brown.senate.gov",
+    "rss_url": "http://www.brown.senate.gov/rss/feeds/?type=all&amp;",
+    "contact_form": "https://www.brown.senate.gov/contact/",
+    "address": "503 Hart Senate Office Building Washington DC 20510",
+    "office": "503 Hart Senate Office Building",
+    "phone": "202-224-2315"
+   },
+   {
+    "type": "sen",
+    "start": "2026-12-15",
+    "end": "2029-01-03",
+    "how": "special-election",
+    "state": "OH",
+    "class": 3,
+    "party": "Democrat",
+    "state_rank": "junior"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "R000618",
+   "lis": "S423",
+   "fec": [
+    "S6NE00129"
+   ],
+   "govtrack": 456952,
+   "opensecrets": "N00027695",
+   "wikidata": "Q6106781",
+   "wikipedia": "Pete Ricketts",
+   "votesmart": 57777,
+   "cspan": 61233,
+   "ballotpedia": "Pete Ricketts",
+   "pictorial": 13381
+  },
+  "name": {
+   "first": "Pete",
+   "last": "Ricketts",
+   "official_full": "Pete Ricketts"
+  },
+  "bio": {
+   "gender": "M",
+   "birthday": "1964-08-19"
+  },
+  "terms": [
+   {
+    "type": "sen",
+    "start": "2023-01-23",
+    "end": "2024-11-05",
+    "how": "appointment",
+    "end-type": "special-election",
+    "state": "NE",
+    "class": 2,
+    "state_rank": "junior",
+    "party": "Republican",
+    "url": "https://www.ricketts.senate.gov",
+    "address": "139 Russell Senate Office Building Washington DC 20510",
+    "office": "139 Russell Senate Office Building",
+    "phone": "202-224-4224",
+    "contact_form": "https://www.ricketts.senate.gov/contact/"
+   },
+   {
+    "type": "sen",
+    "start": "2024-11-05",
+    "end": "2027-01-03",
+    "how": "special-election",
+    "state": "NE",
+    "class": 2,
+    "state_rank": "junior",
+    "party": "Republican",
+    "url": "https://www.ricketts.senate.gov",
+    "address": "139 Russell Senate Office Building Washington DC 20510",
+    "office": "139 Russell Senate Office Building",
+    "phone": "202-224-4224",
+    "contact_form": "https://www.ricketts.senate.gov/contact/"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "H001082",
+   "lis": "S442",
+   "fec": [
+    "H8OK01157",
+    "S6OK04247"
+   ],
+   "govtrack": 412748,
+   "wikipedia": "Kevin Hern",
+   "wikidata": "Q58333614",
+   "opensecrets": "N00040829",
+   "ballotpedia": "Kevin Hern",
+   "votesmart": 180004,
+   "icpsr": 21760,
+   "google_entity_id": "kg:/g/11gzqw48lf",
+   "pictorial": 13210
+  },
+  "name": {
+   "first": "Kevin",
+   "middle": "R.",
+   "last": "Hern",
+   "official_full": "Kevin Hern"
+  },
+  "bio": {
+   "gender": "M",
+   "birthday": "1961-12-04"
+  },
+  "leadership_roles": [
+   {
+    "title": "House Republican Policy Committee Chair",
+    "chamber": "house",
+    "start": "2025-01-03"
+   }
+  ],
+  "terms": [
+   {
+    "type": "rep",
+    "start": "2018-11-13",
+    "end": "2019-01-03",
+    "state": "OK",
+    "district": 1,
+    "party": "Republican",
+    "url": "https://hern.house.gov",
+    "address": "216 Cannon House Office Building; Washington DC 20515-3601",
+    "office": "216 Cannon House Office Building",
+    "phone": "202-225-2211"
+   },
+   {
+    "type": "rep",
+    "start": "2019-01-03",
+    "end": "2021-01-03",
+    "state": "OK",
+    "district": 1,
+    "party": "Republican",
+    "phone": "202-225-2211",
+    "address": "1019 Longworth House Office Building Washington DC 20515-3601",
+    "office": "1019 Longworth House Office Building",
+    "url": "https://hern.house.gov"
+   },
+   {
+    "type": "rep",
+    "start": "2021-01-03",
+    "end": "2023-01-03",
+    "state": "OK",
+    "district": 1,
+    "party": "Republican",
+    "url": "https://hern.house.gov",
+    "address": "1019 Longworth House Office Building Washington DC 20515-3601",
+    "office": "1019 Longworth House Office Building",
+    "phone": "202-225-2211"
+   },
+   {
+    "type": "rep",
+    "start": "2023-01-03",
+    "end": "2025-01-03",
+    "state": "OK",
+    "district": 1,
+    "party": "Republican",
+    "url": "https://hern.house.gov",
+    "address": "1019 Longworth House Office Building Washington DC 20515-3601",
+    "office": "1019 Longworth House Office Building",
+    "phone": "202-225-2211"
+   },
+   {
+    "type": "rep",
+    "start": "2025-01-03",
+    "end": "2026-11-30",
+    "state": "OK",
+    "district": 1,
+    "party": "Republican",
+    "url": "https://hern.house.gov",
+    "address": "171 Cannon House Office Building Washington DC 20515-3601",
+    "office": "171 Cannon House Office Building",
+    "phone": "202-225-2211"
+   },
+   {
+    "type": "sen",
+    "start": "2026-11-30",
+    "end": "2027-01-03",
+    "how": "special-election",
+    "state": "OK",
+    "class": 2,
+    "party": "Republican",
+    "state_rank": "junior",
+    "url": "https://www.hern.senate.gov",
+    "address": "142 Hart Senate Office Building Washington DC 20510",
+    "office": "142 Hart Senate Office Building",
+    "phone": "202-224-4721"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "G000608",
+   "lis": "S441",
+   "govtrack": 457044,
+   "wikipedia": "Darline Graham Nordone",
+   "wikidata": "Q140537772"
+  },
+  "name": {
+   "first": "Darline",
+   "last": "Graham Nordone",
+   "official_full": "Darline Graham"
+  },
+  "bio": {
+   "gender": "F",
+   "birthday": "1964-06-12"
+  },
+  "terms": [
+   {
+    "type": "sen",
+    "start": "2026-07-14",
+    "end": "2027-01-03",
+    "how": "appointment",
+    "state": "SC",
+    "class": 2,
+    "state_rank": "junior",
+    "party": "Republican",
+    "address": "211 Russell Senate Office Building Washington DC 20510",
+    "office": "211 Russell Senate Office Building",
+    "phone": "202-224-5972",
+    "url": "https://www.dgraham.senate.gov"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "S000033",
+   "thomas": "01010",
+   "lis": "S313",
+   "govtrack": 400357,
+   "opensecrets": "N00000528",
+   "votesmart": 27110,
+   "fec": [
+    "H8VT01016",
+    "S4VT00033"
+   ],
+   "cspan": 994,
+   "wikipedia": "Bernie Sanders",
+   "ballotpedia": "Bernie Sanders",
+   "maplight": 450,
+   "icpsr": 29147,
+   "house_history": 21173,
+   "wikidata": "Q359442",
+   "google_entity_id": "kg:/m/01_gbv",
+   "pictorial": 13382
+  },
+  "name": {
+   "first": "Bernard",
+   "last": "Sanders",
+   "nickname": "Bernie",
+   "official_full": "Bernard Sanders"
+  },
+  "bio": {
+   "birthday": "1941-09-08",
+   "gender": "M"
+  },
+  "leadership_roles": [
+   {
+    "title": "Senate Democratic Outreach Chair",
+    "chamber": "senate",
+    "start": "2023-01-03",
+    "end": "2025-01-03"
+   },
+   {
+    "title": "Senate Democratic Outreach Chair",
+    "chamber": "senate",
+    "start": "2025-01-03"
+   }
+  ],
+  "terms": [
+   {
+    "type": "rep",
+    "start": "1991-01-03",
+    "end": "1993-01-03",
+    "state": "VT",
+    "district": 0,
+    "party": "Independent",
+    "caucus": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1993-01-05",
+    "end": "1995-01-03",
+    "state": "VT",
+    "district": 0,
+    "party": "Independent",
+    "caucus": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1995-01-04",
+    "end": "1997-01-03",
+    "state": "VT",
+    "district": 0,
+    "party": "Independent",
+    "caucus": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1997-01-07",
+    "end": "1999-01-03",
+    "state": "VT",
+    "district": 0,
+    "party": "Independent",
+    "caucus": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1999-01-06",
+    "end": "2001-01-03",
+    "state": "VT",
+    "district": 0,
+    "party": "Independent",
+    "caucus": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "2001-01-03",
+    "end": "2003-01-03",
+    "state": "VT",
+    "district": 0,
+    "party": "Independent",
+    "caucus": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "2003-01-07",
+    "end": "2005-01-03",
+    "state": "VT",
+    "district": 0,
+    "party": "Independent",
+    "caucus": "Democrat",
+    "url": "http://bernie.house.gov"
+   },
+   {
+    "type": "rep",
+    "start": "2005-01-04",
+    "end": "2007-01-03",
+    "state": "VT",
+    "district": 0,
+    "party": "Independent",
+    "caucus": "Democrat",
+    "url": "http://bernie.house.gov"
+   },
+   {
+    "type": "sen",
+    "start": "2007-01-04",
+    "end": "2013-01-03",
+    "state": "VT",
+    "class": 1,
+    "party": "Independent",
+    "caucus": "Democrat",
+    "url": "http://sanders.senate.gov/",
+    "address": "332 DIRKSEN SENATE OFFICE BUILDING WASHINGTON DC 20510",
+    "phone": "202-224-5141",
+    "fax": "202-228-0776",
+    "contact_form": "http://www.sanders.senate.gov/contact/",
+    "office": "332 Dirksen Senate Office Building"
+   },
+   {
+    "type": "sen",
+    "start": "2013-01-03",
+    "end": "2019-01-03",
+    "state": "VT",
+    "party": "Independent",
+    "caucus": "Democrat",
+    "class": 1,
+    "url": "https://www.sanders.senate.gov",
+    "address": "332 Dirksen Senate Office Building Washington DC 20510",
+    "phone": "202-224-5141",
+    "fax": "202-228-0776",
+    "contact_form": "http://www.sanders.senate.gov/contact/",
+    "office": "332 Dirksen Senate Office Building",
+    "state_rank": "junior",
+    "rss_url": "http://www.sanders.senate.gov/rss/"
+   },
+   {
+    "type": "sen",
+    "start": "2019-01-03",
+    "end": "2025-01-03",
+    "state": "VT",
+    "class": 1,
+    "party": "Independent",
+    "caucus": "Democrat",
+    "state_rank": "senior",
+    "url": "https://www.sanders.senate.gov",
+    "rss_url": "http://www.sanders.senate.gov/rss/",
+    "contact_form": "https://www.sanders.senate.gov/contact/",
+    "address": "332 Dirksen Senate Office Building Washington DC 20510",
+    "office": "332 Dirksen Senate Office Building",
+    "phone": "202-224-5141"
+   },
+   {
+    "type": "sen",
+    "start": "2025-01-03",
+    "end": "2031-01-03",
+    "state": "VT",
+    "class": 1,
+    "state_rank": "senior",
+    "party": "Independent",
+    "caucus": "Democrat",
+    "url": "https://www.sanders.senate.gov",
+    "rss_url": "http://www.sanders.senate.gov/rss/",
+    "contact_form": "https://www.sanders.senate.gov/contact/",
+    "address": "332 Dirksen Senate Office Building Washington DC 20510",
+    "office": "332 Dirksen Senate Office Building",
+    "phone": "202-224-5141"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "H001103",
+   "fec": [
+    "H4PR01010"
+   ],
+   "govtrack": 457019,
+   "opensecrets": "N00052286",
+   "wikipedia": "Pablo Hernández Rivera",
+   "wikidata": "Q130997176",
+   "google_entity_id": "kg:/g/11k9b2cmvf",
+   "ballotpedia": "Pablo Jose Hernandez Rivera"
+  },
+  "name": {
+   "first": "Pablo José",
+   "last": "Hernández Rivera",
+   "official_full": "Pablo José Hernández"
+  },
+  "bio": {
+   "gender": "M",
+   "birthday": "1991-05-11"
+  },
+  "terms": [
+   {
+    "type": "rep",
+    "start": "2025-01-03",
+    "end": "2027-01-03",
+    "state": "PR",
+    "district": 0,
+    "party": "Democrat",
+    "address": "1419 Longworth House Office Building Washington DC 20515-5401",
+    "office": "1419 Longworth House Office Building",
+    "phone": "202-225-2615",
+    "url": "https://hernandez.house.gov"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "N000147",
+   "thomas": "00868",
+   "govtrack": 400295,
+   "opensecrets": "N00001692",
+   "votesmart": 775,
+   "fec": [
+    "H0DC00058"
+   ],
+   "cspan": 882,
+   "wikipedia": "Eleanor Holmes Norton",
+   "house_history": 19016,
+   "maplight": 390,
+   "wikidata": "Q461649",
+   "google_entity_id": "kg:/m/01s_vp",
+   "pictorial": 12980,
+   "ballotpedia": "Eleanor Holmes Norton"
+  },
+  "name": {
+   "first": "Eleanor",
+   "middle": "Holmes",
+   "last": "Norton",
+   "official_full": "Eleanor Holmes Norton"
+  },
+  "bio": {
+   "birthday": "1937-06-13",
+   "gender": "F"
+  },
+  "terms": [
+   {
+    "type": "rep",
+    "start": "1991-01-03",
+    "end": "1993-01-03",
+    "state": "DC",
+    "district": 0,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1993-01-05",
+    "end": "1995-01-03",
+    "state": "DC",
+    "district": 0,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1995-01-04",
+    "end": "1997-01-03",
+    "state": "DC",
+    "district": 0,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1997-01-07",
+    "end": "1999-01-03",
+    "state": "DC",
+    "district": 0,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1999-01-06",
+    "end": "2001-01-03",
+    "state": "DC",
+    "district": 0,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "2001-01-03",
+    "end": "2003-01-03",
+    "state": "DC",
+    "district": 0,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "2003-01-07",
+    "end": "2005-01-03",
+    "state": "DC",
+    "district": 0,
+    "party": "Democrat",
+    "url": "http://www.house.gov/norton"
+   },
+   {
+    "type": "rep",
+    "start": "2005-01-04",
+    "end": "2007-01-03",
+    "state": "DC",
+    "district": 0,
+    "party": "Democrat",
+    "url": "http://www.house.gov/norton"
+   },
+   {
+    "type": "rep",
+    "start": "2007-01-04",
+    "end": "2009-01-03",
+    "state": "DC",
+    "district": 0,
+    "party": "Democrat",
+    "url": "http://www.house.gov/norton"
+   },
+   {
+    "type": "rep",
+    "start": "2009-01-06",
+    "end": "2011-01-03",
+    "state": "DC",
+    "district": 0,
+    "party": "Democrat",
+    "url": "http://www.house.gov/norton"
+   },
+   {
+    "type": "rep",
+    "start": "2011-01-05",
+    "end": "2013-01-03",
+    "state": "DC",
+    "district": 0,
+    "party": "Democrat",
+    "url": "http://www.house.gov/norton",
+    "address": "2136 Rayburn HOB; Washington DC 20515-5100",
+    "phone": "202-225-8050",
+    "fax": "202-225-3002",
+    "contact_form": "http://www.norton.house.gov/forms/contact.html",
+    "office": "2136 Rayburn House Office Building"
+   },
+   {
+    "type": "rep",
+    "start": "2013-01-03",
+    "end": "2015-01-03",
+    "state": "DC",
+    "party": "Democrat",
+    "district": 0,
+    "url": "http://norton.house.gov",
+    "address": "2136 Rayburn HOB; Washington DC 20515-5101",
+    "phone": "202-225-8050",
+    "fax": "202-225-3002",
+    "contact_form": "https://norton.house.gov/contact/email-me",
+    "office": "2136 Rayburn House Office Building",
+    "rss_url": "http://norton.house.gov/index.php?format=feed&amp;type=rss"
+   },
+   {
+    "type": "rep",
+    "start": "2015-01-06",
+    "end": "2017-01-03",
+    "state": "DC",
+    "party": "Democrat",
+    "district": 0,
+    "url": "http://norton.house.gov",
+    "address": "2136 Rayburn HOB; Washington DC 20515-5101",
+    "phone": "202-225-8050",
+    "fax": "202-225-3002",
+    "contact_form": "https://norton.house.gov/contact/email-me",
+    "office": "2136 Rayburn House Office Building",
+    "rss_url": "http://norton.house.gov/index.php?format=feed&amp;type=rss"
+   },
+   {
+    "type": "rep",
+    "start": "2017-01-03",
+    "end": "2019-01-03",
+    "state": "DC",
+    "district": 0,
+    "party": "Democrat",
+    "phone": "202-225-8050",
+    "url": "https://norton.house.gov",
+    "rss_url": "http://norton.house.gov/index.php?format=feed&amp;type=rss",
+    "address": "2136 Rayburn House Office Building; Washington DC 20515-5101",
+    "office": "2136 Rayburn House Office Building",
+    "fax": "202-225-3002"
+   },
+   {
+    "type": "rep",
+    "start": "2019-01-03",
+    "end": "2021-01-03",
+    "state": "DC",
+    "district": 0,
+    "party": "Democrat",
+    "phone": "202-225-8050",
+    "address": "2136 Rayburn House Office Building Washington DC 20515-5101",
+    "office": "2136 Rayburn House Office Building",
+    "url": "https://norton.house.gov",
+    "rss_url": "http://norton.house.gov/index.php?format=feed&amp;type=rss"
+   },
+   {
+    "type": "rep",
+    "start": "2021-01-03",
+    "end": "2023-01-03",
+    "state": "DC",
+    "district": 0,
+    "party": "Democrat",
+    "url": "https://norton.house.gov",
+    "rss_url": "http://norton.house.gov/index.php?format=feed&amp;type=rss",
+    "address": "2136 Rayburn House Office Building Washington DC 20515-5101",
+    "office": "2136 Rayburn House Office Building",
+    "phone": "202-225-8050"
+   },
+   {
+    "type": "rep",
+    "start": "2023-01-03",
+    "end": "2025-01-03",
+    "state": "DC",
+    "district": 0,
+    "party": "Democrat",
+    "url": "https://norton.house.gov",
+    "rss_url": "http://norton.house.gov/index.php?format=feed&amp;type=rss",
+    "address": "2136 Rayburn House Office Building Washington DC 20515-5101",
+    "office": "2136 Rayburn House Office Building",
+    "phone": "202-225-8050"
+   },
+   {
+    "type": "rep",
+    "start": "2025-01-03",
+    "end": "2027-01-03",
+    "state": "DC",
+    "district": 0,
+    "party": "Democrat",
+    "url": "https://norton.house.gov",
+    "rss_url": "http://norton.house.gov/index.php?format=feed&amp;type=rss",
+    "address": "2136 Rayburn House Office Building Washington DC 20515-5101",
+    "office": "2136 Rayburn House Office Building",
+    "phone": "202-225-8050"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "B001323",
+   "fec": [
+    "H2AK01083"
+   ],
+   "govtrack": 456970,
+   "opensecrets": "N00049408",
+   "wikipedia": "Nick Begich III",
+   "wikidata": "Q113676482",
+   "google_entity_id": "kg:/g/11tc3qp2lx",
+   "votesmart": 207684,
+   "ballotpedia": "Nicholas Begich"
+  },
+  "name": {
+   "first": "Nicholas",
+   "middle": "Joseph",
+   "last": "Begich",
+   "suffix": "III",
+   "official_full": "Nicholas J. Begich III"
+  },
+  "bio": {
+   "gender": "M",
+   "birthday": "1977-10-21"
+  },
+  "terms": [
+   {
+    "type": "rep",
+    "start": "2025-01-03",
+    "end": "2027-01-03",
+    "state": "AK",
+    "district": 0,
+    "party": "Republican",
+    "address": "153 Cannon House Office Building Washington DC 20515-0200",
+    "office": "153 Cannon House Office Building",
+    "phone": "202-225-5765",
+    "url": "https://begich.house.gov"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "F000468",
+   "fec": [
+    "H8TX07140"
+   ],
+   "govtrack": 412824,
+   "wikipedia": "Lizzie Fletcher",
+   "wikidata": "Q58324313",
+   "votesmart": 177031,
+   "opensecrets": "N00041194",
+   "ballotpedia": "Lizzie Pannill Fletcher",
+   "icpsr": 21919,
+   "google_entity_id": "kg:/g/11gzqssv7p",
+   "pictorial": 13264
+  },
+  "name": {
+   "first": "Lizzie",
+   "last": "Fletcher",
+   "official_full": "Lizzie Fletcher"
+  },
+  "bio": {
+   "gender": "F",
+   "birthday": "1975-02-13"
+  },
+  "terms": [
+   {
+    "type": "rep",
+    "start": "2019-01-03",
+    "end": "2021-01-03",
+    "state": "TX",
+    "district": 7,
+    "party": "Democrat",
+    "phone": "202-225-2571",
+    "address": "1429 Longworth House Office Building Washington DC 20515-4307",
+    "office": "1429 Longworth House Office Building",
+    "url": "https://fletcher.house.gov"
+   },
+   {
+    "type": "rep",
+    "start": "2021-01-03",
+    "end": "2023-01-03",
+    "state": "TX",
+    "district": 7,
+    "party": "Democrat",
+    "url": "https://fletcher.house.gov",
+    "address": "119 Cannon House Office Building Washington DC 20515-4307",
+    "office": "119 Cannon House Office Building",
+    "phone": "202-225-2571"
+   },
+   {
+    "type": "rep",
+    "start": "2023-01-03",
+    "end": "2025-01-03",
+    "state": "TX",
+    "district": 7,
+    "party": "Democrat",
+    "url": "https://fletcher.house.gov",
+    "address": "346 Cannon House Office Building Washington DC 20515-4307",
+    "office": "346 Cannon House Office Building",
+    "phone": "202-225-2571"
+   },
+   {
+    "type": "rep",
+    "start": "2025-01-03",
+    "end": "2027-01-03",
+    "state": "TX",
+    "district": 7,
+    "party": "Democrat",
+    "url": "https://fletcher.house.gov",
+    "address": "2004 Rayburn House Office Building Washington DC 20515-4307",
+    "office": "2004 Rayburn House Office Building",
+    "phone": "202-225-2571"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "V000081",
+   "thomas": "01184",
+   "govtrack": 400416,
+   "opensecrets": "N00001102",
+   "votesmart": 26975,
+   "fec": [
+    "H2NY00010"
+   ],
+   "cspan": 26160,
+   "wikipedia": "Nydia Velázquez",
+   "house_history": 20972,
+   "maplight": 501,
+   "icpsr": 29378,
+   "wikidata": "Q434890",
+   "google_entity_id": "kg:/m/03sjbt",
+   "ballotpedia": "Nydia Velazquez",
+   "pictorial": 13175
+  },
+  "name": {
+   "first": "Nydia",
+   "middle": "M.",
+   "last": "Velázquez",
+   "official_full": "Nydia M. Velázquez"
+  },
+  "bio": {
+   "birthday": "1953-03-28",
+   "gender": "F"
+  },
+  "terms": [
+   {
+    "type": "rep",
+    "start": "1993-01-05",
+    "end": "1995-01-03",
+    "state": "NY",
+    "district": 12,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1995-01-04",
+    "end": "1997-01-03",
+    "state": "NY",
+    "district": 12,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1997-01-07",
+    "end": "1999-01-03",
+    "state": "NY",
+    "district": 12,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1999-01-06",
+    "end": "2001-01-03",
+    "state": "NY",
+    "district": 12,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "2001-01-03",
+    "end": "2003-01-03",
+    "state": "NY",
+    "district": 12,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "2003-01-07",
+    "end": "2005-01-03",
+    "state": "NY",
+    "district": 12,
+    "party": "Democrat",
+    "url": "http://www.house.gov/velazquez"
+   },
+   {
+    "type": "rep",
+    "start": "2005-01-04",
+    "end": "2007-01-03",
+    "state": "NY",
+    "district": 12,
+    "party": "Democrat",
+    "url": "http://www.house.gov/velazquez"
+   },
+   {
+    "type": "rep",
+    "start": "2007-01-04",
+    "end": "2009-01-03",
+    "state": "NY",
+    "district": 12,
+    "party": "Democrat",
+    "url": "http://www.house.gov/velazquez"
+   },
+   {
+    "type": "rep",
+    "start": "2009-01-06",
+    "end": "2011-01-03",
+    "state": "NY",
+    "district": 12,
+    "party": "Democrat",
+    "url": "http://www.house.gov/velazquez"
+   },
+   {
+    "type": "rep",
+    "start": "2011-01-05",
+    "end": "2013-01-03",
+    "state": "NY",
+    "district": 12,
+    "party": "Democrat",
+    "url": "http://www.house.gov/velazquez",
+    "address": "2302 Rayburn HOB; Washington DC 20515-3212",
+    "phone": "202-225-2361",
+    "fax": "202-226-0327",
+    "contact_form": "http://www.house.gov/velazquez/IMA/issue_subscribe.htm",
+    "office": "2302 Rayburn House Office Building"
+   },
+   {
+    "type": "rep",
+    "start": "2013-01-03",
+    "end": "2015-01-03",
+    "state": "NY",
+    "party": "Democrat",
+    "district": 7,
+    "url": "http://www.house.gov/velazquez",
+    "address": "2302 Rayburn HOB; Washington DC 20515-3207",
+    "phone": "202-225-2361",
+    "fax": "202-226-0327",
+    "contact_form": "http://velazquez.house.gov/IMA/issue_subscribe.shtml",
+    "office": "2302 Rayburn House Office Building"
+   },
+   {
+    "type": "rep",
+    "start": "2015-01-06",
+    "end": "2017-01-03",
+    "state": "NY",
+    "party": "Democrat",
+    "district": 7,
+    "url": "http://velazquez.house.gov",
+    "address": "2302 Rayburn HOB; Washington DC 20515-3207",
+    "phone": "202-225-2361",
+    "fax": "202-226-0327",
+    "contact_form": "http://velazquez.house.gov/IMA/issue_subscribe.shtml",
+    "office": "2302 Rayburn House Office Building"
+   },
+   {
+    "type": "rep",
+    "start": "2017-01-03",
+    "end": "2019-01-03",
+    "state": "NY",
+    "district": 7,
+    "party": "Democrat",
+    "phone": "202-225-2361",
+    "url": "https://velazquez.house.gov",
+    "address": "2302 Rayburn House Office Building; Washington DC 20515-3207",
+    "office": "2302 Rayburn House Office Building",
+    "fax": "202-226-0327"
+   },
+   {
+    "type": "rep",
+    "start": "2019-01-03",
+    "end": "2021-01-03",
+    "state": "NY",
+    "district": 7,
+    "party": "Democrat",
+    "phone": "202-225-2361",
+    "address": "2302 Rayburn House Office Building Washington DC 20515-3207",
+    "office": "2302 Rayburn House Office Building",
+    "url": "https://velazquez.house.gov"
+   },
+   {
+    "type": "rep",
+    "start": "2021-01-03",
+    "end": "2023-01-03",
+    "state": "NY",
+    "district": 7,
+    "party": "Democrat",
+    "url": "https://velazquez.house.gov",
+    "address": "2302 Rayburn House Office Building Washington DC 20515-3207",
+    "office": "2302 Rayburn House Office Building",
+    "phone": "202-225-2361"
+   },
+   {
+    "type": "rep",
+    "start": "2023-01-03",
+    "end": "2025-01-03",
+    "state": "NY",
+    "district": 7,
+    "party": "Democrat",
+    "url": "https://velazquez.house.gov",
+    "address": "2302 Rayburn House Office Building Washington DC 20515-3207",
+    "office": "2302 Rayburn House Office Building",
+    "phone": "202-225-2361"
+   },
+   {
+    "type": "rep",
+    "start": "2025-01-03",
+    "end": "2027-01-03",
+    "state": "NY",
+    "district": 7,
+    "party": "Democrat",
+    "url": "https://velazquez.house.gov",
+    "address": "2302 Rayburn House Office Building Washington DC 20515-3207",
+    "office": "2302 Rayburn House Office Building",
+    "phone": "202-225-2361"
+   }
+  ]
+ }
+]
