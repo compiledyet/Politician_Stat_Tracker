@@ -5,6 +5,7 @@ members of the U.S. Congress. It is not affiliated with any government body, par
 
 > **This app was vibe-coded.** The code was created by Claude, Anthropic's AI model, directed by a
 > person. If you prefer applications that are not vibe-coded, this one is not for you.
+> Co-Authored-By: Claude <noreply@anthropic.com>
 
 > **Provided as is.** The software comes with no warranty of any kind, and you use it at your own
 > risk. See the [license](LICENSE).
