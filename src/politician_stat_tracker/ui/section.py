@@ -98,7 +98,7 @@ class SectionTab(QWidget):
     def _key(self) -> str | None:
         if self.service is None:
             return ""
-        saved = self.keys.get()
+        saved = self.keys.get(self.service.slot)
         return saved[0] if saved else None
 
     def _update_if_stale(self) -> None:

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -20,14 +19,16 @@ from .bills import BillsTab
 from .committees import CommitteesTab
 from .donors import DonorsTab
 from .finances import FinancesTab
+from .map_page import MapPage
 from .overview import OverviewTab
 from .setup_dialog import SetupDialog
 from .table import Column, RecordTable, export_csv
 from .task import Task
+from .text import fold
 from .votes import VotesTab
 
 ABOUT = f"""<h3>Politician Stat Tracker {__version__}</h3>
-<p>Public data about members of the U.S. Congress. Not affiliated with any government body,
+<p>Public data about members of the U.S. Congress, state officials and mayors. Not affiliated with any government body,
 party or campaign.</p>
 <p><b>Limits:</b> the data comes from third parties and can be late, incomplete or wrong. Check the
 original source before relying on it.</p>
@@ -35,17 +36,13 @@ original source before relying on it.</p>
 members' financial disclosure reports.</p>
 <p><b>Sources:</b> the congress-legislators project (public domain, CC0), the House Clerk,
 the U.S. Senate, Congress.gov and the Federal Election Commission.<br>
+<b>Map:</b> outlines and districts from the U.S. Census Bureau; state officials and mayors from Open
+States (public domain); optionally, more town leaders from CivicGrid (civicgrid.org).<br>
 <b>Trades</b> come from the House Clerk and the Senate disclosure site, in the ranges members
 report.<br>
 <b>Photos</b> are official portraits from the unitedstates/images project (public domain), the House
 Clerk and the Biographical Directory of the U.S. Congress.<br>
 <b>Interface:</b> Qt for Python (PySide6), used under the LGPL v3.</p>"""
-
-
-def fold(text: str) -> str:
-    """Lowercase without accents, so 'velazquez' finds 'Velázquez'."""
-    decomposed = unicodedata.normalize("NFKD", text)
-    return "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
 
 
 class MainWindow(QMainWindow):
@@ -66,10 +63,16 @@ class MainWindow(QMainWindow):
         splitter.setSizes([420, 900])
         splitter.setStretchFactor(1, 1)  # extra width goes to the profile
         splitter.setChildrenCollapsible(False)
-        self.setCentralWidget(splitter)
+        self.sections = QTabWidget()
+        self.sections.addTab(splitter, "Congress")
+        self.map_holder = QStackedWidget()
+        self.map_page: MapPage | None = None  # made when first opened
+        self.sections.addTab(self.map_holder, "Map")
+        self.sections.currentChanged.connect(self._show_section)
+        self.setCentralWidget(self.sections)
 
         settings = self.menuBar().addMenu("&Settings")
-        settings.addAction("API &key…", self.open_setup)
+        settings.addAction("API &keys…", self.open_setup)
         help_menu = self.menuBar().addMenu("&Help")
         help_menu.addAction("&About", lambda: QMessageBox.about(self, "About", ABOUT))
 
@@ -227,6 +230,8 @@ class MainWindow(QMainWindow):
         self.apply_filters()
         self._show_selected()
         self._show_sync_state()
+        if self.map_page:
+            self.map_page.set_members(self.members)
 
     @staticmethod
     def _refill(box: QComboBox, options: list[tuple[str, str]]) -> None:
@@ -309,12 +314,45 @@ class MainWindow(QMainWindow):
         if self.selected:
             self.tabs.currentWidget().show_member(self.selected)
 
+    # Map
+
+    def _show_section(self, index: int) -> None:
+        if index != self.sections.indexOf(self.map_holder):
+            return
+        if self.map_page is None:
+            self.map_page = MapPage(self.store, self.keys, self.db_path)
+            self.map_page.member_chosen.connect(self.open_member)
+            self.map_page.setup_requested.connect(self.open_setup)
+            self.map_page.set_members(self.members)
+            self.map_holder.addWidget(self.map_page)
+        self.map_page.opened()
+
+    def open_member(self, bioguide: str) -> None:
+        """Show a member's full profile in the Congress tab."""
+        self.selected = next((m for m in self.members if m.id == bioguide), None)
+        self.sections.setCurrentIndex(0)
+        if self.selected and not self.matches(self.selected):
+            self._clear_filters()
+        self.apply_filters()
+        self._show_selected()
+
+    def _clear_filters(self) -> None:
+        for box in (self.chamber, self.party, self.state, self.committee, self.status):
+            box.blockSignals(True)
+            box.setCurrentIndex(0)
+            box.blockSignals(False)
+        self.search.blockSignals(True)
+        self.search.clear()
+        self.search.blockSignals(False)
+
     # Dialogs
 
     def open_setup(self) -> None:
         SetupDialog(self.keys, self).exec()
         self.store.set_meta("setup_seen", "1")
         self._show_tab()  # a new key may let the open tab load
+        if self.map_page:
+            self.map_page.keys_changed()
 
     def closeEvent(self, event) -> None:
         self.store.close()

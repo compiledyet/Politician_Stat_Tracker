@@ -31,6 +31,12 @@ QPushButton:hover { background: #303946; }
 QPushButton:focus { border: 1px solid #5aa9e6; }
 QPushButton:disabled { color: #6b7583; background: #1b1f26; }
 QPushButton:default { background: #235a86; border-color: #3d7fb3; }
+QPushButton#small { padding: 4px 10px; }
+QPushButton#link { background: transparent; border: 1px solid transparent; color: #7dbdf0;
+    padding: 4px 6px; }
+QPushButton#link:hover { text-decoration: underline; }
+QPushButton#link:focus { border: 1px solid #5aa9e6; }
+QGraphicsView { border: 1px solid #2c333d; border-radius: 5px; }
 QTableView {
     background: #1a1e25; alternate-background-color: #1e232b; border: 1px solid #2c333d;
     border-radius: 5px; gridline-color: #262c35;

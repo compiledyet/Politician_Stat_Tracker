@@ -10,12 +10,14 @@ PACKAGE = ROOT / "src" / "politician_stat_tracker"
 NAME = "PoliticianStatTracker"
 
 datas = [
+    (str(PACKAGE / "data" / "map.json.gz"), "politician_stat_tracker/data"),
     (str(PACKAGE / "ui" / "arrow.svg"), "politician_stat_tracker/ui"),
     (str(PACKAGE / "ui" / "icon.ico"), "politician_stat_tracker/ui"),
     (str(ROOT / "LICENSE"), "licenses"),
     (str(ROOT / "packaging" / "licenses"), "licenses"),
 ]
-for name in ("httpx", "httpcore", "h11", "anyio", "certifi", "idna", "keyring", "pypdf"):
+for name in ("httpx", "httpcore", "h11", "anyio", "certifi", "idna", "keyring", "pypdf",
+             "PyYAML"):
     for file in distribution(name).files or ():
         if "licen" in file.name.lower():
             datas.append((str(file.locate()), f"licenses/{name}"))

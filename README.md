@@ -1,7 +1,8 @@
 # Politician Stat Tracker
 
 A free, open-source, dark-themed desktop app for Windows and Linux that shows public data about
-members of the U.S. Congress. It is not affiliated with any government body, party or campaign.
+members of the U.S. Congress, state officials and mayors. It is not affiliated with any government
+body, party or campaign.
 
 > **This app was vibe-coded.** The code was created by Claude, Anthropic's AI model, directed by a
 > person. If you prefer applications that are not vibe-coded, this one is not for you.
@@ -10,9 +11,11 @@ members of the U.S. Congress. It is not affiliated with any government body, par
 > **Provided as is.** The software comes with no warranty of any kind, and you use it at your own
 > risk. See the [license](LICENSE).
 
-**Status:** version 0.1 .
+**Status:** version 0.1. The Open States and CivicGrid lookups have not yet been tried with real keys.
 
 ## What it shows
+
+### Congress
 
 For every current senator, representative and non-voting delegate:
 
@@ -26,6 +29,24 @@ For every current senator, representative and non-voting delegate:
 | **Finances** | Disclosed stock trades, with links to the original reports |
 
 You can search and filter members, sort and resize table columns, and export tables to CSV.
+
+### Map
+
+Choose a state, then a county, then a town, on the map or by searching, to see who represents it:
+
+| Level | Who is listed |
+| --- | --- |
+| **Federal** | Senators, and the House members whose districts overlap the place |
+| **State** | Governor, other statewide officials, and the legislators whose districts overlap the place |
+| **Local** | The mayor or town leader, where a free source lists one |
+
+Members of Congress open in the Congress tab. State legislators have an overview, committees and
+bills; other officials have an overview. **Most towns have no mayor listed, and no free national
+source covers council members or county officials.** The app says so where data is missing.
+
+Drag to move the map, and use the mouse wheel or the buttons to zoom. The list of places below the
+map does the same job from the keyboard: press Enter to open one. **Export CSV** saves the officials
+shown for a place.
 
 ## Download
 
@@ -56,21 +77,34 @@ python3 -m venv .venv
 .venv/bin/python -m politician_stat_tracker
 ```
 
-The app downloads the member list on first start and each tab's data when you first open it. After
+If you move the project folder and see `No module named politician_stat_tracker`, run the
+`pip install` line again from the new folder.
+
+The app downloads the member list on first start and each tab's data when you first open it. The
+map downloads state officials when first opened, and town outlines once for each state. After
 that it works offline, and updates data that is more than 24 hours old.
 
 The first download of Senate votes takes 15 minutes or more, because the Senate site blocks visitors
 who download quickly. It runs in the background, newest votes first, and resumes if interrupted.
 
-## API key
+## API keys
 
-The member list, Overview, Votes and Finances need no key. Bills and Committees (from Congress.gov)
-and Donors (from OpenFEC) share one free key from [api.data.gov](https://api.data.gov/signup/). Enter
-it under **Settings > API key**, where **Test** checks it on both sites.
+The member list, Overview, Votes, Finances and the map need no key. Bills and Committees (from
+Congress.gov) and Donors (from OpenFEC) share one free key from
+[api.data.gov](https://api.data.gov/signup/). Enter it under **Settings > API keys**, where **Test**
+checks it on both sites.
 
-The key is saved in Windows Credential Manager, or in GNOME Keyring / KWallet on Linux. Without a
-keyring it is kept in memory until the app closes. You can also set `PST_API_KEY`, which takes
-priority. The key is never written to a plain file.
+Two more free keys are optional, and entered in the same place:
+
+- [Open States](https://open.pluralpolicy.com/accounts/signup/) adds the bills of state legislators.
+- [CivicGrid](https://www.civicgrid.org/login), a beta service, adds more mayors and town leaders. A
+  free key allows 100 requests a day. The app asks once for each town you open that has no known
+  mayor, and keeps the answer for 30 days.
+
+Keys are saved in Windows Credential Manager, or in GNOME Keyring / KWallet on Linux. Without a
+keyring they are kept in memory until the app closes. You can also set `PST_API_KEY`,
+`PST_OPENSTATES_KEY` and `PST_CIVICGRID_KEY`, which take priority. Keys are never written to a plain
+file.
 
 ## Tests
 
@@ -88,7 +122,10 @@ bash packaging/build_appimage.sh      # Linux only
 python packaging/smoke_test.py dist/PoliticianStatTracker.exe
 ```
 
-GitHub Actions does the same for every push to `main`. Pushing a tag such as `v0.1.0` also creates a
+`packaging/make_map_data.py` rebuilds the shipped map data when the Census Bureau publishes new
+boundaries. It also explains what to review by hand.
+
+GitHub Actions tests and builds both packages for every push to `main` and every pull request. Pushing a tag such as `v0.1.0` also creates a
 draft release with both files.
 
 ## About the data
@@ -112,16 +149,33 @@ draft release with both files.
 - The Senate site requires each visitor to agree to a statement on prohibited uses. The app shows it
   and downloads Senate reports only after you agree, once each time you start the app. If the site
   refuses the app, use the link to the site instead.
-- Photos are official portraits, downloaded when you first open a member and kept on your computer.
-  They come from [unitedstates/images](https://github.com/unitedstates/images) (public domain), then
-  the House Clerk, then the [Biographical Directory](https://bioguide.congress.gov/).
+- The map lists officials whose districts overlap a place, so not all of them represent every address
+  in it. It uses the Census Bureau's 2025 lines, and ignores overlaps under 1% of both the place and
+  the district, which are nearly always differences in how borders were drawn.
+- Nine states elected their House members in November 2026 from newer lines (Alabama, California,
+  Florida, Louisiana, North Carolina, Ohio, Tennessee, Texas and Utah). From January 3, 2027, the map
+  lists all House members of those states until its lines are updated. Some states may also have
+  changed their legislative districts.
+- Some districts are not on the Census map, such as New Hampshire's floterial districts and Maine's
+  tribal seats. Those legislators are listed only on the state's page.
+- Towns are places with their own government, including townships where they have one. Connecticut
+  uses the Census Bureau's planning regions in place of counties.
+- State officials and mayors come from volunteers and can be out of date. ⚠ marks a listed term that
+  has ended. State legislators' photos are downloaded from the address in their record, usually the
+  legislature's own site.
+- Photos of members of Congress are official portraits, downloaded when you first open a member and
+  kept on your computer. They come from
+  [unitedstates/images](https://github.com/unitedstates/images) (public domain), then the House
+  Clerk, then the [Biographical Directory](https://bioguide.congress.gov/).
 - Sources: [congress-legislators](https://github.com/unitedstates/congress-legislators) (CC0), the
   [House Clerk](https://clerk.house.gov/Votes), the
   [Senate](https://www.senate.gov/legislative/votes_new.htm),
   [Congress.gov](https://api.congress.gov/), the
   [House](https://disclosures-clerk.house.gov/) and [Senate](https://efdsearch.senate.gov/)
-  financial disclosure sites, and [OpenFEC](https://api.open.fec.gov/developers/).
-
+  financial disclosure sites, [OpenFEC](https://api.open.fec.gov/developers/),
+  [Open States](https://github.com/openstates/people) (public domain), the
+  [Census Bureau](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html)
+  and, optionally, [CivicGrid](https://www.civicgrid.org/).
 
 ## License
 

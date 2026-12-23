@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt
@@ -14,12 +15,12 @@ SIZE = QSize(162, 198)
 
 
 class PhotoLabel(QLabel):
-    """Shows a member's portrait, downloading it the first time."""
+    """Shows a person's portrait, downloading it the first time."""
 
     def __init__(self, folder: Path):
         super().__init__()
         self.folder = folder
-        self._member: Member | None = None
+        self._person: tuple[str, Path] | None = None  # ID and photo file
         self._loading: set[str] = set()
         self._without: set[str] = set()  # no source has a photo; not asked again until restart
         self.setObjectName("photo")
@@ -28,25 +29,36 @@ class PhotoLabel(QLabel):
         self.setWordWrap(True)
 
     def show_member(self, member: Member) -> None:
-        if self._member and self._member.id == member.id and not self.pixmap().isNull():
+        self.show_person(member.id, member.name, photo_path(self.folder, member.id),
+                         lambda: fetch_photo(self.folder, member.id))
+
+    def show_none(self, name: str) -> None:
+        self._person = None
+        self.setAccessibleName(f"Photo of {name}")
+        self.setText("No photo available")
+
+    def show_person(
+        self, person_id: str, name: str, file: Path, fetch: Callable[[], Path | None]
+    ) -> None:
+        if self._person and self._person[0] == person_id and not self.pixmap().isNull():
             return
-        self._member = member
-        self.setAccessibleName(f"Photo of {member.name}")
+        self._person = person_id, file
+        self.setAccessibleName(f"Photo of {name}")
         if self._show_file():
             return
-        if member.id in self._without:
+        if person_id in self._without:
             self.setText("No photo available")
             return
         self.setText("Loading photo…")
-        if member.id not in self._loading:
-            self._loading.add(member.id)
-            task = Task(lambda _report: fetch_photo(self.folder, member.id), member.id)
+        if person_id not in self._loading:
+            self._loading.add(person_id)
+            task = Task(lambda _report: fetch(), person_id)
             task.done.connect(self._loaded)
             task.failed.connect(self._failed)
             task.start()
 
     def _show_file(self) -> bool:
-        image = QPixmap(str(photo_path(self.folder, self._member.id)))
+        image = QPixmap(str(self._person[1]))
         if image.isNull():
             return False
         ratio = self.devicePixelRatioF()
@@ -56,14 +68,17 @@ class PhotoLabel(QLabel):
         self.setPixmap(image)
         return True
 
-    def _loaded(self, member_id: str, path: Path | None) -> None:
-        self._loading.discard(member_id)
+    def _is_shown(self, person_id: str) -> bool:
+        return self._person is not None and self._person[0] == person_id
+
+    def _loaded(self, person_id: str, path: Path | None) -> None:
+        self._loading.discard(person_id)
         if path is None:
-            self._without.add(member_id)
-        if member_id == self._member.id and not self._show_file():
+            self._without.add(person_id)
+        if self._is_shown(person_id) and not self._show_file():
             self.setText("No photo available")
 
-    def _failed(self, member_id: str, _error: Exception) -> None:
-        self._loading.discard(member_id)
-        if member_id == self._member.id:
+    def _failed(self, person_id: str, _error: Exception) -> None:
+        self._loading.discard(person_id)
+        if self._is_shown(person_id):
             self.setText("Photo could not be downloaded")

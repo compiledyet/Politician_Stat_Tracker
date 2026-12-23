@@ -67,6 +67,18 @@ def describe(member: Member, today: date) -> list[tuple[str, str]]:
     ]
 
 
+def fill_form(form: QFormLayout, rows: list[tuple[str, str]]) -> None:
+    while form.rowCount():
+        form.removeRow(0)
+    for label, value in rows:
+        caption, text = QLabel(label), QLabel(value)
+        caption.setObjectName("muted")
+        text.setWordWrap(True)
+        text.setTextFormat(Qt.TextFormat.PlainText)
+        text.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        form.addRow(caption, text)
+
+
 class OverviewTab(QWidget):
     def __init__(self, photo_folder: Path):
         super().__init__()
@@ -112,13 +124,5 @@ class OverviewTab(QWidget):
     def show_member(self, member: Member) -> None:
         self._name = member.name
         self.photo.show_member(member)
-        while self.form.rowCount():
-            self.form.removeRow(0)
-        for label, value in describe(member, date.today()):
-            caption, text = QLabel(label), QLabel(value)
-            caption.setObjectName("muted")
-            text.setWordWrap(True)
-            text.setTextFormat(Qt.TextFormat.PlainText)
-            text.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-            self.form.addRow(caption, text)
+        fill_form(self.form, describe(member, date.today()))
         self.history.records.set_records(member.record["terms"])

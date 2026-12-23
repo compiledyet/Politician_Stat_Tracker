@@ -9,7 +9,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from politician_stat_tracker import sync, votes
-from politician_stat_tracker.keys import ENV_VAR
+from politician_stat_tracker.keys import CIVICGRID_KEY, ENV_VAR, OPEN_STATES_KEY
 from politician_stat_tracker.member import Member
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -22,7 +22,8 @@ def load(name):
 @pytest.fixture(autouse=True)
 def isolated(monkeypatch):
     """No test sees a real key, and the small fixtures pass the size check."""
-    monkeypatch.delenv(ENV_VAR, raising=False)
+    for name in (ENV_VAR, OPEN_STATES_KEY.env_var, CIVICGRID_KEY.env_var):
+        monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(sync, "MIN_MEMBERS", 5)
     monkeypatch.setattr(votes, "SENATE_PAUSE", 0)
 

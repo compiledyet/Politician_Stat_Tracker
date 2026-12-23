@@ -1,9 +1,13 @@
 """Checks against the real sources. Run with: python -m pytest -m live"""
 
+from datetime import date
+
 import httpx
 import pytest
 
-from politician_stat_tracker import house_trades, keys, senate_trades, sync, votes
+from politician_stat_tracker import (
+    house_trades, keys, mapdata, officials, senate_trades, sync, votes,
+)
 from politician_stat_tracker.net import SyncError
 from politician_stat_tracker.store import Store
 
@@ -63,3 +67,25 @@ def test_senate_statement_can_be_read():
             pytest.skip(str(error))
         raise
     assert "prohibit" in site.agreement and not site.accepted
+
+
+def test_state_officials_and_outlines(tmp_path):
+    """Nearly every state legislator's district is still found on the shipped map."""
+    db = tmp_path / "tracker.db"
+    officials.sync_people(db)
+    mapdata.sync_outlines(db, "PA")
+    with Store(db) as store:
+        assert len(mapdata.town_outlines(store, "PA")) > 2400
+        for state in ("TX", "MA", "ID", "WY", "NE"):
+            place = mapdata.atlas().places[state]
+            found = officials.officials_for(store, [], place, date.today()).officials
+            legislators = [o for o in found if o.is_legislator]
+            assert len(legislators) > 40
+            assert all(officials._covers(officials._whole_state(state), o.role)
+                       for o in legislators)
+
+
+@pytest.mark.parametrize("service", keys.OPTIONAL_SERVICES, ids=lambda s: s.id)
+def test_optional_services_reject_a_bad_key(service):
+    assert keys.test_key(service, "not-a-real-key") is keys.TestResult.REJECTED
+    assert httpx.get(service.slot.signup_url, follow_redirects=True, timeout=20).status_code == 200

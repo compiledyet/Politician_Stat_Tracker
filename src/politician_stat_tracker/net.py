@@ -51,7 +51,7 @@ def get(
         raise SyncError(f"Could not reach {source[0].lower() + source[1:] if source.startswith('The ') else source}.") from error
     if response.status_code == 429:
         raise SyncError(f"{source} is limiting requests right now. Try again later.")
-    if response.status_code in (401, 403) and "X-Api-Key" in kwargs.get("headers", {}):
+    if response.status_code in (401, 403) and {"X-Api-Key", "Authorization"} & set(kwargs.get("headers", {})):
         raise SyncError(f"{source} rejected your API key. Check it in Settings.")
     if response.status_code == 403:
         # A site's own protection. Respect it: stop, and let the user try later.
