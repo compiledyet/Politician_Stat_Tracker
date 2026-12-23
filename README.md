@@ -115,7 +115,8 @@ file.
 
 The Android app shows the same information as the desktop app. It needs a 64-bit phone with Android 8
 or newer. Lists are cards that open when tapped, and the button beside them filters and sorts. The share
-button sends a list to another app as a CSV file.
+button sends a list to another app as a CSV file. **Search** in the bottom menu finds members on the
+Congress tab and places on the Map tab.
 
 [API keys](#api-keys) work as on the desktop: enter your own under **Settings > Add or change keys**. They
 are encrypted by the phone's secure storage and left out of backups, so enter them again on a new phone.

@@ -1,5 +1,6 @@
 package io.github.compiledyet.politicianstattracker.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,10 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,7 +28,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -42,10 +41,10 @@ fun CongressScreen(model: MembersModel, onOpen: (String) -> Unit) {
         model.appOpened()
         onPauseOrDispose {}
     }
+    BackHandler(model.search.open) { model.search.close() }
     val list = model.list
     val job = model.download
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        SearchBar(model) { filtering = true }
         when {
             model.broken != null -> Message(model.broken!!)
             list == null -> Centered { CircularProgressIndicator() }
@@ -56,7 +55,8 @@ fun CongressScreen(model: MembersModel, onOpen: (String) -> Unit) {
                     Button(model::refresh) { Text("Download") }
                 }
             else -> PullToRefreshBox(job?.running == true, model::refresh, Modifier.fillMaxSize()) {
-                Members(model, list.asOf, job?.running == true, job?.problem, onOpen)
+                Members(model, list.asOf, job?.running == true, job?.problem,
+                    { filtering = true }, onOpen)
             }
         }
     }
@@ -64,41 +64,37 @@ fun CongressScreen(model: MembersModel, onOpen: (String) -> Unit) {
 }
 
 @Composable
-private fun SearchBar(model: MembersModel, onFilter: () -> Unit) {
-    val focus = LocalFocusManager.current
-    Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        SearchField(model.query, "Name, state or seat", { model.query = it }, Modifier.weight(1f),
-            KeyboardActions { focus.clearFocus() })
-        FilterButton(model.filter.active, onFilter)
-    }
-}
-
-@Composable
 private fun Members(
-    model: MembersModel, asOf: String?, updating: Boolean, problem: String?, onOpen: (String) -> Unit,
+    model: MembersModel, asOf: String?, updating: Boolean, problem: String?,
+    onFilter: () -> Unit, onOpen: (String) -> Unit,
 ) {
     val position = rememberLazyListState()
     // A new search starts at its top. Coming back from a profile keeps the place.
     var lastSearch by rememberSaveable { mutableStateOf("") }
-    val search = "${model.query}|${model.filter}"
+    val search = "${model.search.text}|${model.filter}"
     LaunchedEffect(search) {
         if (lastSearch.isNotEmpty() && lastSearch != search) position.scrollToItem(0)
         lastSearch = search
     }
-    LazyColumn(Modifier.fillMaxSize(), position) {
-        item(key = "status") {
-            Row(Modifier.padding(start = 16.dp, end = 4.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    val count = model.shown.size
-                    Muted("$count member${if (count == 1) "" else "s"}" +
-                        (asOf?.let { "  ·  data as of $it" } ?: "") + if (updating) "  ·  updating…" else "")
-                    if (problem != null && !updating) Muted(problem)
-                }
-                if (model.shown.isNotEmpty()) ShareButton { model.share() }
+    Column {
+        Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                val count = model.shown.size
+                Muted("$count member${if (count == 1) "" else "s"}" +
+                    (asOf?.let { "  ·  data as of $it" } ?: "") + if (updating) "  ·  updating…" else "")
+                if (problem != null && !updating) Muted(problem)
             }
+            if (model.shown.isNotEmpty()) ShareButton { model.share() }
+            FilterButton(model.filter.active, onFilter)
         }
+        MemberRows(model, position, onOpen)
+    }
+}
+
+@Composable
+private fun MemberRows(model: MembersModel, position: LazyListState, onOpen: (String) -> Unit) {
+    LazyColumn(Modifier.fillMaxSize(), position) {
         items(model.shown, key = Member::id) { member ->
             Column(
                 Modifier.fillMaxWidth().clickable { onOpen(member.id) }
@@ -115,7 +111,7 @@ private fun Members(
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Muted("No members match.")
                 TextButton({
-                    model.query = ""
+                    model.search.close()
                     model.filter = MemberFilter()
                 }) { Text("Clear search and filters") }
             }

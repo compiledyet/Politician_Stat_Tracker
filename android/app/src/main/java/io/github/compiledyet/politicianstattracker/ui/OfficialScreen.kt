@@ -46,8 +46,9 @@ private fun Overview(app: App, place: String, profile: OfficialProfile) = Column
     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
     Arrangement.spacedBy(16.dp),
 ) {
-    Portrait(profile.id, profile.name) { app.backend.officialPhoto(place, profile.id) }
-    Facts(profile.facts)
+    PortraitAndFacts(profile.id, profile.name, profile.facts) {
+        app.backend.officialPhoto(place, profile.id)
+    }
     if (profile.url.isNotEmpty()) LinkButton("Open the official's page", profile.url)
     Muted(profile.note)
 }

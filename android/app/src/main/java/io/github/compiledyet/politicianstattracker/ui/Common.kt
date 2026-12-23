@@ -2,26 +2,19 @@ package io.github.compiledyet.politicianstattracker.ui
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.res.Configuration
 import android.widget.Toast
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
@@ -48,10 +41,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -63,6 +55,11 @@ import io.github.compiledyet.politicianstattracker.Status
 fun Muted(text: String, modifier: Modifier = Modifier) = Text(
     text, modifier, MaterialTheme.colorScheme.onSurfaceVariant,
     style = MaterialTheme.typography.bodyMedium)
+
+/** Goes by the phone, not by the space left, which the keyboard changes. */
+@Composable
+fun sideways(): Boolean =
+    LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
 /** A message in the middle of an otherwise empty screen. */
 @Composable
@@ -183,25 +180,3 @@ fun Freshness(
     }
 }
 
-@Composable
-fun SearchField(
-    text: String, hint: String, onChange: (String) -> Unit, modifier: Modifier = Modifier,
-    onSearch: KeyboardActions,
-) = Box(modifier) {
-    // Android 8 focuses the first thing on a new screen. Without this, the keyboard would open.
-    Spacer(Modifier.size(1.dp).focusable())
-    OutlinedTextField(
-        text, onChange, Modifier.fillMaxWidth(),
-        singleLine = true,
-        placeholder = { Text(hint, maxLines = 1) },
-        leadingIcon = { Icon(Icons.Filled.Search, null) },
-        trailingIcon = {
-            if (text.isNotEmpty()) IconButton({ onChange("") }) {
-                Icon(Icons.Filled.Clear, "Clear search")
-            }
-        },
-        keyboardOptions = KeyboardOptions(
-            KeyboardCapitalization.Words, autoCorrectEnabled = false, imeAction = ImeAction.Search),
-        keyboardActions = onSearch,
-    )
-}

@@ -154,8 +154,7 @@ class KeysTest : AppTest() {
 
     private fun openPlace(text: String, name: String, detail: String) {
         tap("Map")
-        see("State, county or town")
-        screen.onNode(hasText("State, county or town")).performTextInput(text)
+        search("State, county or town", text)
         val row = hasText(name) and hasText(detail, substring = true)
         screen.waitUntil(WAIT) { screen.onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
         screen.onAllNodes(row)[0].performClick()

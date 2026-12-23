@@ -14,7 +14,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -121,7 +120,7 @@ class FinancesTest : AppTest() {
     @Test fun lists_are_shared_as_they_are_shown() {
         open()
         see("3 members")
-        screen.onNode(hasText("Name, state or seat")).performTextInput("alvarez")
+        search("Name, state or seat", "alvarez")
         see("1 member ")
         val (name, members) = shared()
         assertEquals("members.csv", name)
@@ -149,7 +148,7 @@ class FinancesTest : AppTest() {
         open()
         tap("Map")
         see("Choose a state")
-        screen.onNode(hasText("State, county or town")).performTextInput("texas")
+        search("State, county or town", "texas")
         val row = hasText("Texas") and hasText("·  United States", substring = true)
         screen.waitUntil(WAIT) { screen.onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
         screen.onAllNodes(row)[0].performClick()

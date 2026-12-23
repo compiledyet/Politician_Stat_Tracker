@@ -9,7 +9,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipeLeft
@@ -22,8 +21,7 @@ import org.junit.runner.RunWith
 class MapTest : AppTest() {
     /** Search, and open the result with this name and description. */
     private fun find(text: String, name: String, detail: String) {
-        see("State, county or town")
-        screen.onNode(hasText("State, county or town")).performTextInput(text)
+        search("State, county or town", text)
         val row = hasText(name) and hasText(detail, substring = true)
         screen.waitUntil(WAIT) { screen.onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
         screen.onAllNodes(row)[0].performClick()

@@ -74,7 +74,7 @@ fun ProfileTabs(titles: List<String>, content: @Composable (String, Boolean) -> 
 }
 
 @Composable
-fun Facts(facts: List<Fact>) = SelectionContainer {
+private fun Facts(facts: List<Fact>) = SelectionContainer {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         facts.forEach { (label, value) ->
             Column {
@@ -85,8 +85,20 @@ fun Facts(facts: List<Fact>) = SelectionContainer {
     }
 }
 
+/** The facts go beside the photo when the phone is held sideways, and below it otherwise. */
 @Composable
-fun Portrait(id: String, name: String, load: suspend () -> Photo) {
+fun PortraitAndFacts(id: String, name: String, facts: List<Fact>, load: suspend () -> Photo) {
+    if (sideways()) Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        Portrait(id, name, load)
+        Box(Modifier.weight(1f)) { Facts(facts) }
+    } else {
+        Portrait(id, name, load)
+        Facts(facts)
+    }
+}
+
+@Composable
+private fun Portrait(id: String, name: String, load: suspend () -> Photo) {
     val photo by produceState<Pair<ImageBitmap?, String>>(null to "Loading photo…", id) {
         val found = load()
         val image = found.path?.let { withContext(Dispatchers.IO) { readPhoto(it) } }

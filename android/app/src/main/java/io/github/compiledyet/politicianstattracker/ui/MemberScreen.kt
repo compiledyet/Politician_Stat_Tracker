@@ -54,8 +54,7 @@ private fun Tabs(app: App, profile: Profile, onAddKey: () -> Unit) = ProfileTabs
 private fun Overview(app: App, profile: Profile) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         Arrangement.spacedBy(16.dp)) {
-        Portrait(profile.id, profile.name) { app.backend.photo(profile.id) }
-        Facts(profile.facts)
+        PortraitAndFacts(profile.id, profile.name, profile.facts) { app.backend.photo(profile.id) }
         Text("Service history", Modifier.padding(top = 8.dp).semantics { heading() },
             style = MaterialTheme.typography.titleMedium)
         profile.terms.forEach { term ->

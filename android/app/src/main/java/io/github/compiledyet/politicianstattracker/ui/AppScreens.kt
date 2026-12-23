@@ -1,19 +1,28 @@
 package io.github.compiledyet.politicianstattracker.ui
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -45,7 +55,7 @@ fun AppScreens(app: App) {
     val members: MembersModel = viewModel { MembersModel(app) }
     val map: MapModel = viewModel { MapModel(app, createSavedStateHandle()) }
     Scaffold(
-        bottomBar = { BottomBar(navigation) },
+        bottomBar = { BottomBar(navigation, members, map) },
         // Each screen leaves room for the status bar itself.
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
     ) { padding ->
@@ -94,7 +104,7 @@ private fun NavGraphBuilder.sharedScreens(app: App, tab: String, navigation: Nav
 }
 
 @Composable
-private fun BottomBar(navigation: NavController) {
+private fun BottomBar(navigation: NavController, members: MembersModel, map: MapModel) {
     val entry by navigation.currentBackStackEntryAsState()
     val route = entry?.destination?.route.orEmpty()
 
@@ -108,10 +118,37 @@ private fun BottomBar(navigation: NavController) {
             { Icon(icon, null) }, label = { Text(name) },
         )
     }
-    NavigationBar {
+    // The search of the tab on screen, and the tab's first screen, which shows what it finds.
+    val (search, results) = when {
+        route.startsWith("$CONGRESS/") -> members.search to "$CONGRESS/list"
+        route.startsWith("$MAP/") -> map.search to "$MAP/place"
+        else -> null to ""
+    }
+    val items: @Composable RowScope.() -> Unit = {
         item(CONGRESS, "$CONGRESS/list", "Congress", painterResource(R.drawable.ic_congress))
         item(MAP, "$MAP/place", "Map", painterResource(R.drawable.ic_map))
+        NavigationBarItem(
+            false,
+            {
+                navigation.popBackStack(results, inclusive = false)
+                search?.start()
+            },
+            { Icon(Icons.Filled.Search, null) }, enabled = search != null, label = { Text("Search") },
+        )
         item(SETTINGS, "$SETTINGS/all", "Settings", rememberVectorPainter(Icons.Filled.Settings))
+    }
+    if (search == null || !search.open || route != results) NavigationBar(content = items)
+    else Surface(color = NavigationBarDefaults.containerColor) {
+        Column {
+            SearchField(search, { if (search === map.search) map.openFirstMatch() },
+                Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp))
+            // The keyboard covers the menu and lifts the search field above itself.
+            Box {
+                NavigationBar(content = items)
+                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.ime))
+            }
+        }
     }
 }
 

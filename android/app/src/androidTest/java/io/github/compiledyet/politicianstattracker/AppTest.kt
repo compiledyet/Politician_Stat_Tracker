@@ -3,10 +3,12 @@ package io.github.compiledyet.politicianstattracker
 import android.Manifest
 import android.content.Context
 import android.os.Build
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import com.chaquo.python.PyObject
@@ -66,6 +68,13 @@ abstract class AppTest {
     protected fun tap(text: String) {
         see(text)
         screen.onNodeWithText(text).performClick()
+    }
+
+    /** Opens the search of the tab on screen from the menu, and types. */
+    protected fun search(hint: String, text: String) {
+        tap("Search")
+        see(hint)
+        screen.onNode(hasSetTextAction()).performTextInput(text)
     }
 
     protected companion object {

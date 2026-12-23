@@ -28,8 +28,7 @@ class MapModel(private val app: App, private val saved: SavedStateHandle) : View
         private set
     var jobs by mutableStateOf<Map<String, Downloads.Job>>(emptyMap())
         private set
-    var query by mutableStateOf("")
-        private set
+    val search = Search("State, county or town", ::find)
     /** Null while there is no search. */
     var matches by mutableStateOf<List<PlaceItem>?>(null)
         private set
@@ -65,7 +64,7 @@ class MapModel(private val app: App, private val saved: SavedStateHandle) : View
     }
 
     fun open(id: String) {
-        search("")
+        search.close()
         showInside = false
         read(id)
     }
@@ -105,8 +104,12 @@ class MapModel(private val app: App, private val saved: SavedStateHandle) : View
         }
     }
 
-    fun search(text: String) {
-        query = text
+    /** What the keyboard's search button does. */
+    fun openFirstMatch() {
+        matches?.firstOrNull()?.let { open(it.id) }
+    }
+
+    private fun find(text: String) {
         searching?.cancel()
         if (text.isBlank()) {
             matches = null

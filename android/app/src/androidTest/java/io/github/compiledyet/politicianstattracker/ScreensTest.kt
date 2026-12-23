@@ -1,13 +1,15 @@
 package io.github.compiledyet.politicianstattracker
 
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -16,7 +18,7 @@ class ScreensTest : AppTest() {
     @Test fun search_ignores_accents_and_survives_turning_the_phone() {
         open()
         see("3 members")
-        screen.onNode(hasText("Name, state or seat")).performTextInput("alvarez")
+        search("Name, state or seat", "alvarez")
         see("1 member ")
         see("Ana Álvarez")
         gone("Bo Baker")
@@ -24,6 +26,44 @@ class ScreensTest : AppTest() {
         see("1 member ")
         screen.onNodeWithContentDescription("Clear search").performClick()
         see("3 members")
+        screen.onNodeWithContentDescription("Close search").performClick()
+        gone("Name, state or seat")
+    }
+
+    @Test fun search_follows_the_tab_and_returns_to_its_first_screen() {
+        open()
+        gone("Name, state or seat")
+        tap("Bo Baker")
+        see("born February 3, 1960")
+        search("Name, state or seat", "alvarez")
+        see("1 member ")
+        activity.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        see("3 members")
+        gone("Name, state or seat")
+        tap("Map")
+        see("Choose a state")
+        tap("Search")
+        see("State, county or town")
+        tap("Settings")
+        gone("State, county or town")
+        screen.onNodeWithText("Search").assertIsNotEnabled()
+    }
+
+    @Test fun facts_are_beside_the_photo_only_when_sideways() {
+        open()
+        tap("Bo Baker")
+        fun beside(): Boolean {
+            see("No photo available")
+            val photo = screen.onNodeWithText("No photo available").fetchSemanticsNode().boundsInRoot
+            val fact = screen.onNodeWithText("Age").fetchSemanticsNode().boundsInRoot
+            return fact.left > photo.right && fact.top < photo.bottom
+        }
+        assertFalse(beside())
+        activity.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
+        screen.waitUntil(WAIT) {
+            app.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE && beside()
+        }
+        activity.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
     }
 
     @Test fun filters_by_committee_and_status() {

@@ -68,9 +68,9 @@ class MembersModel(private val app: App) : ViewModel() {
         private set
     var download by mutableStateOf<Downloads.Job?>(null)
         private set
-    var query by mutableStateOf("")
+    val search = Search("Name, state or seat")
     var filter by mutableStateOf(MemberFilter())
-    val shown by derivedStateOf { list?.matching(query, filter).orEmpty() }
+    val shown by derivedStateOf { list?.matching(search.text, filter).orEmpty() }
 
     init {
         viewModelScope.launch { app.downloads.jobs.collect { download = it[JOB] } }

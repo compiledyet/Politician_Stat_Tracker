@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -66,15 +65,9 @@ fun MapScreen(
     val focus = LocalFocusManager.current
     val place = model.place
     BackHandler(place != null && place.trail.size > 1) { model.up() }
-    BackHandler(model.query.isNotEmpty()) { model.search("") }
+    BackHandler(model.search.open) { model.search.close() }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         val matches = model.matches
-        SearchField(model.query, "State, county or town", model::search,
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            KeyboardActions {
-                focus.clearFocus()
-                matches?.firstOrNull()?.let { model.open(it.id) }
-            })
         when {
             model.broken != null -> Message(model.broken!!)
             place == null -> Centered { CircularProgressIndicator() }
@@ -83,7 +76,7 @@ fun MapScreen(
                 model.open(it)
             }
             else -> BoxWithConstraints(Modifier.fillMaxSize()) {
-                if (maxWidth > maxHeight) Row {
+                if (sideways()) Row {
                     MapSide(model, place, Modifier.weight(1f).fillMaxHeight())
                     Surface(Modifier.width(minOf(this@BoxWithConstraints.maxWidth / 2, 360.dp)).fillMaxHeight(),
                         color = MaterialTheme.colorScheme.surfaceContainerLow) {
