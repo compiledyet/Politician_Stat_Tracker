@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,10 +20,13 @@ import io.github.compiledyet.politicianstattracker.BuildConfig
 private const val PROJECT = "https://github.com/compiledyet/Politician_Stat_Tracker"
 
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(onKeys: () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
         .padding(16.dp), Arrangement.spacedBy(12.dp)) {
         Text("Settings", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+        Section("API keys")
+        Muted("Bills, committee activity, donors and some mayors need a free key.")
+        OutlinedButton(onKeys) { Text("Add or change keys") }
         Section("Version")
         Text(BuildConfig.VERSION_NAME + if (BuildConfig.DEBUG) " (test version)" else "")
         Muted("The app does not check for updates. New versions are on the releases page.")
@@ -34,7 +38,8 @@ fun SettingsScreen() {
             "original source before relying on it.")
         Text("Sources: the congress-legislators project (public domain, CC0), the House Clerk and " +
             "the U.S. Senate. State officials and mayors are from Open States (public domain). Maps " +
-            "are from the U.S. Census Bureau.")
+            "are from the U.S. Census Bureau. With a key: Congress.gov, OpenFEC, Open States and " +
+            "CivicGrid.")
         Text("Photos of members are official portraits from the unitedstates/images project (public " +
             "domain), the House Clerk and the Biographical Directory. Photos of state officials come " +
             "from the address in their Open States record.")

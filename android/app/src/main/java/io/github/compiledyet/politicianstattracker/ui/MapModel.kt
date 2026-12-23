@@ -14,6 +14,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -42,6 +43,9 @@ class MapModel(private val app: App, private val saved: SavedStateHandle) : View
     init {
         viewModelScope.launch { app.downloads.jobs.collect { jobs = it } }
         viewModelScope.launch {
+            app.backend.keyChanges.drop(1).collect { read(saved[PLACE] ?: "") }
+        }
+        viewModelScope.launch {
             // Any finished download can change what is shown here.
             app.downloads.jobs
                 .map { all -> all.filterKeys { it in WATCHED || it.startsWith(OUTLINES) }
@@ -53,7 +57,7 @@ class MapModel(private val app: App, private val saved: SavedStateHandle) : View
     /** Called whenever the tab comes on screen. */
     fun opened() {
         visible = true
-        place?.let(::downloadMissing)
+        if (place != null) read(saved[PLACE] ?: "")
     }
 
     fun left() {
@@ -74,6 +78,11 @@ class MapModel(private val app: App, private val saved: SavedStateHandle) : View
         return true
     }
 
+    /** What to say about asking CivicGrid, if anything. */
+    val leaderNews: String?
+        get() = jobs[LEADER]?.takeIf { place?.askLeader == true }
+            ?.let { if (it.running) "${it.text}…" else it.problem }
+
     private fun read(id: String) {
         reading?.cancel()
         reading = viewModelScope.launch {
@@ -84,6 +93,10 @@ class MapModel(private val app: App, private val saved: SavedStateHandle) : View
                 saved[COUNTY] = found.county
                 place = found
                 if (visible) downloadMissing(found)
+                if (visible && found.askLeader && app.downloads.mayStartByItself(LEADER)) {
+                    delay(600) // so that passing through towns uses none of the day's requests
+                    app.downloads.start(LEADER) { app.backend.updateLeader(found.id, it) }
+                }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -122,7 +135,8 @@ class MapModel(private val app: App, private val saved: SavedStateHandle) : View
         const val PLACE = "place"
         const val COUNTY = "county"
         const val PEOPLE = "people"
+        const val LEADER = "leader"
         const val OUTLINES = "outlines:"
-        val WATCHED = setOf(PEOPLE, "members")
+        val WATCHED = setOf(PEOPLE, LEADER, "members")
     }
 }

@@ -6,25 +6,14 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QTabWidget, QVBoxLayout, QWidget
 
-from ..congress_api import MAX_REFERRALS, RECENT, bill_label, sync_committees
+from ..congress_api import (
+    MAX_REFERRALS, RECENT, bill_label, bill_link, bill_order, committee_codes,
+    committees_synced_at, sync_committees, timing, when,
+)
 from ..keys import CONGRESS
 from ..member import Member
-from .bills import bill_link, bill_order
 from .section import SectionTab
 from .table import Column, LinkedTable, RecordTable
-
-
-def when(meeting: dict) -> str:
-    return f"{datetime.fromisoformat(meeting['starts']).astimezone():%Y-%m-%d %H:%M}"
-
-
-def timing(meeting: dict) -> str:
-    """'Upcoming' or 'Past', or the official status when it was called off."""
-    status = meeting["status"]
-    if status.lower() in ("canceled", "cancelled", "postponed"):
-        return status
-    future = datetime.fromisoformat(meeting["starts"]) > datetime.now(timezone.utc)
-    return "Upcoming" if future else "Past"
 
 
 class CommitteesTab(SectionTab):
@@ -81,20 +70,15 @@ class CommitteesTab(SectionTab):
         self.body.addWidget(self.about)
         self.body.addWidget(self.details, 1)
 
-    def _codes(self, member: Member) -> list[str]:
-        return [a["code"] for a in self.store.assignments(member.id) if not a["parent"]]
-
     def _code(self) -> str | None:
         committee = self.committees.current_record()
         return committee["code"] if committee else None
 
     def synced_at(self, member: Member) -> datetime | None:
-        keys = ["meetings", *(f"referrals:{code}" for code in self._codes(member))]
-        cached = [self.store.get_cache(key) for key in keys]
-        return min(c[0] for c in cached) if all(cached) else None
+        return committees_synced_at(self.store, committee_codes(self.store, member.id))
 
     def job(self, member, key, force):
-        codes = self._codes(member)
+        codes = committee_codes(self.store, member.id)
         return lambda report: sync_committees(self.db_path, codes, key, force, report)
 
     def display(self, member: Member) -> None:

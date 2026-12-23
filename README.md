@@ -113,11 +113,14 @@ file.
 
 The Android app is being built in stages, in the `android` folder. So far it has:
 
-- the member list with search and filters, and members' Overview and Votes tabs
+- the member list with search and filters, and members' Overview, Bills, Votes, Donors and Committees
 - the map of states, counties and towns, with search, and an overview of each state official and mayor
+- state legislators' bills and committees
 
-Bills, committees, donors, stock trades, API keys and CSV export are still to come. It needs a 64-bit
-phone with Android 8 or newer.
+Stock trades and CSV export are still to come. It needs a 64-bit phone with Android 8 or newer.
+
+[API keys](#api-keys) work as on the desktop: enter your own under **Settings > Add or change keys**. They
+are encrypted by the phone's secure storage and left out of backups, so enter them again on a new phone.
 
 On the map, tap a place to open it, pinch or use the buttons to zoom, and pull the panel up for the full
 list. The panel also lists every place, for use with a screen reader. The Back button goes up one level.

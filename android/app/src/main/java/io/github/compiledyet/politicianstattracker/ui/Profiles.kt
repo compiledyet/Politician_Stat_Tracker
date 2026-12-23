@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
@@ -18,10 +20,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import io.github.compiledyet.politicianstattracker.Fact
 import io.github.compiledyet.politicianstattracker.Photo
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val PHOTO_SIDE = 800 // pixels; some state photos are far larger
@@ -46,6 +52,24 @@ fun ProfileHeader(name: String, headline: String, onBack: () -> Unit) {
             Text(name, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
             Muted(headline)
         }
+    }
+}
+
+/** `content` gets a tab's title and whether it is the one the user stopped at. */
+@Composable
+fun ProfileTabs(titles: List<String>, content: @Composable (String, Boolean) -> Unit) {
+    val pager = rememberPagerState { titles.size }
+    val scope = rememberCoroutineScope()
+    PrimaryScrollableTabRow(pager.targetPage, edgePadding = 0.dp) {
+        titles.forEachIndexed { index, title ->
+            Tab(pager.targetPage == index, { scope.launch { pager.animateScrollToPage(index) } },
+                text = { Text(title) },
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    HorizontalPager(pager, Modifier.fillMaxSize()) { page ->
+        // Only the tab the user stops at loads, so passing by downloads nothing.
+        content(titles[page], pager.settledPage == page)
     }
 }
 

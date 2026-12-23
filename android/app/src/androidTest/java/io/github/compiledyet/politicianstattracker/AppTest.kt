@@ -1,6 +1,7 @@
 package io.github.compiledyet.politicianstattracker
 
 import android.Manifest
+import android.content.Context
 import android.os.Build
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -26,6 +27,7 @@ abstract class AppTest {
     @Before fun prepare() {
         if (Build.VERSION.SDK_INT >= 33) InstrumentationRegistry.getInstrumentation().uiAutomation
             .grantRuntimePermission(app.packageName, Manifest.permission.POST_NOTIFICATIONS)
+        app.getSharedPreferences("api_keys", Context.MODE_PRIVATE).edit().clear().commit()
         synchronized(LOCK) {
             if (!Python.isStarted()) Python.start(AndroidPlatform(app))
             if (seed == null) {

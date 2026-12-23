@@ -40,6 +40,39 @@ NOT_AN_EMPLOYER = re.compile(
 COMPANY_ENDING = re.compile(r"( (INC|INCORPORATED|LLC|LLP|LP|PLLC|PC|CORP|CORPORATION|CO|LTD))+$")
 
 
+EMPLOYER_NOTE = (
+    "These are personal gifts added up by the employer each donor wrote down, not gifts "
+    "from the companies, which cannot give to candidates. Employers written in different "
+    "ways may be listed separately. Retired, self-employed and blank answers are left out."
+)
+
+TOP = 5
+EMPTY = {"election": None, "committees": [], "employers": []}
+
+
+def money(amount: float) -> str:
+    return f"${amount:,.0f}"
+
+
+def tie_note(ranked: list[dict]) -> str:
+    """Contribution limits make ties common, so say when the cut-off is arbitrary."""
+    if len(ranked) <= TOP:
+        return ""
+    last = ranked[TOP - 1]["total"]
+    tied = sum(g["total"] == last for g in ranked[TOP:])
+    if not tied:
+        return ""
+    return f"{tied} more gave the same amount as fifth place ({money(last)})."
+
+
+def campaign_text(data: dict, chamber: str) -> str:
+    if not data["election"]:
+        return f"The FEC lists no {chamber} campaign for this member yet."
+    first, last = data["periods"][0] - 1, data["periods"][-1]
+    return (f"{data['election']} {chamber} campaign, money received {first}–{last}. "
+            + "; ".join(data["campaigns"]))
+
+
 def latest_election(years: Iterable[int], today: date) -> int | None:
     return max((y for y in years if y <= today.year), default=None)
 

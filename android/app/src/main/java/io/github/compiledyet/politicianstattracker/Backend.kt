@@ -6,6 +6,10 @@ import com.chaquo.python.android.AndroidPlatform
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -18,7 +22,7 @@ class Backend(private val app: App) {
     private val bridge = app.scope.async(Dispatchers.IO, CoroutineStart.LAZY) {
         if (!Python.isStarted()) Python.start(AndroidPlatform(app))
         val module = Python.getInstance().getModule("bridge")
-        module.callAttr("start", app.filesDir.path)?.let { throw BackendError(it.toString()) }
+        module.callAttr("start", app.filesDir.path, KeyVault(app))?.let { throw BackendError(it.toString()) }
         module
     }
 
@@ -48,6 +52,30 @@ class Backend(private val app: App) {
     suspend fun official(place: String, id: String): OfficialProfile? = read("official", place, id)
     suspend fun officialPhoto(place: String, id: String): Photo = read("official_photo", place, id)!!
 
+    /** `place` is empty for members of Congress. */
+    suspend fun section(
+        kind: String, person: String, place: String, chosen: Map<String, String>,
+    ): Section? = read("section", kind, person, place, json.encodeToString(chosen))
+
+    // API keys. They go into Python but never come back out.
+
+    private val changes = MutableStateFlow(0)
+
+    /** Goes up when a key is saved or removed. */
+    val keyChanges: StateFlow<Int> = changes.asStateFlow()
+
+    suspend fun keys(): List<ApiKey> = read("keys")!!
+    suspend fun checkKey(id: String, typed: String): String = call("check_key", id, typed).toString()
+    suspend fun saveKey(id: String, typed: String): String? = changeKey("save_key", id, typed)
+    suspend fun removeKey(id: String): String? = changeKey("remove_key", id)
+
+    private suspend fun changeKey(name: String, vararg arguments: Any): String? {
+        val problem = call(name, *arguments)?.toString()
+        app.downloads.forgetProblems() // a rejected key may be why they failed
+        changes.update { it + 1 }
+        return problem
+    }
+
     /** Downloads return a problem to show, or null when all went well. */
     suspend fun updateMembers(progress: Progress): String? =
         call("update_members", progress)?.toString()
@@ -57,6 +85,13 @@ class Backend(private val app: App) {
 
     suspend fun updateOutlines(state: String, progress: Progress): String? =
         call("update_outlines", state, progress)?.toString()
+
+    suspend fun updateLeader(place: String, progress: Progress): String? =
+        call("update_leader", place, progress)?.toString()
+
+    suspend fun updateSection(
+        kind: String, person: String, place: String, force: Boolean, progress: Progress,
+    ): String? = call("update_section", kind, person, place, force, progress)?.toString()
 
     suspend fun updateVotes(id: String, progress: Progress): String? =
         call("update_votes", id, progress)?.toString()
@@ -119,7 +154,14 @@ data class Photo(val path: String? = null, val problem: String? = null)
 
 /** How fresh a tab's data is, and the download that would update it. */
 @Serializable
-data class Status(val asOf: String?, val stale: Boolean, val job: String, val long: Boolean = false)
+data class Status(
+    val asOf: String?,
+    val stale: Boolean,
+    val job: String,
+    val long: Boolean = false,
+    /** Why a key is needed, while it is missing. */
+    val needsKey: String? = null,
+)
 
 @Serializable
 data class VoteList(val status: Status, val summary: String, val votes: List<Vote>)
@@ -162,6 +204,9 @@ data class PlaceView(
     val outlines: String?,
     val officials: List<Official>,
     val notes: List<String>,
+    /** Whether CivicGrid should be asked who leads this town, or could be if there were a key. */
+    val askLeader: Boolean,
+    val offerKey: Boolean,
     val status: Status,
 )
 
@@ -185,6 +230,7 @@ data class OfficialProfile(
     val facts: List<Fact>,
     val note: String,
     val url: String,
+    val legislator: Boolean,
 )
 
 /** Rings are flat lists of x, y, x, y. Later areas lie on top of earlier ones. */
@@ -199,3 +245,43 @@ data class Drawing(
 
 @Serializable
 data class AreaShape(val id: String, val name: String, val rings: List<List<Int>>)
+
+@Serializable
+data class ApiKey(
+    val id: String,
+    val name: String,
+    val optional: Boolean,
+    val unlocks: List<String>,
+    val saved: Boolean,
+    val lasting: Boolean,
+    val signup: String,
+)
+
+/** A profile tab as sections.py describes it. */
+@Serializable
+data class Section(
+    val status: Status,
+    val choices: List<SectionChoice>,
+    val text: String,
+    val groups: List<EntryGroup>,
+)
+
+@Serializable
+data class SectionChoice(
+    val id: String, val label: String, val options: List<Step>, val chosen: String, val front: Boolean,
+)
+
+@Serializable
+data class EntryGroup(val title: String, val notes: List<String>, val entries: List<Entry>)
+
+@Serializable
+data class Entry(
+    val id: String,
+    val heading: String,
+    val side: String,
+    val title: String,
+    val detail: String,
+    val more: List<String>,
+    val url: String,
+    val link: String,
+)

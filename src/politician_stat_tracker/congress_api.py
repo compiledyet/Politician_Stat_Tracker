@@ -56,6 +56,42 @@ def bill_url(congress: int, kind: str, number: str) -> str:
             f"{BILL_TYPES[kind][1]}/{number}")
 
 
+def bill_order(bill: dict) -> tuple:
+    return bill["type"], int(bill["number"]) if bill["number"].isdigit() else 0
+
+
+def bill_link(bill: dict) -> str:
+    return bill_url(bill["congress"], bill["type"], bill["number"])
+
+
+def when(meeting: dict) -> str:
+    return f"{datetime.fromisoformat(meeting['starts']).astimezone():%Y-%m-%d %H:%M}"
+
+
+def timing(meeting: dict) -> str:
+    """'Upcoming' or 'Past', or the official status when it was called off."""
+    status = meeting["status"]
+    if status.lower() in ("canceled", "cancelled", "postponed"):
+        return status
+    future = datetime.fromisoformat(meeting["starts"]) > datetime.now(timezone.utc)
+    return "Upcoming" if future else "Past"
+
+
+def bills_synced_at(store: Store, bioguide: str) -> datetime | None:
+    cached = store.get_cache(f"bills:{bioguide}")
+    return cached[0] if cached and cached[1].get("complete", True) else None
+
+
+def committee_codes(store: Store, bioguide: str) -> list[str]:
+    """The member's full committees."""
+    return [a["code"] for a in store.assignments(bioguide) if not a["parent"]]
+
+
+def committees_synced_at(store: Store, codes: list[str]) -> datetime | None:
+    cached = [store.get_cache(key) for key in ("meetings", *(f"referrals:{c}" for c in codes))]
+    return min(c[0] for c in cached) if all(cached) else None
+
+
 class CongressApi:
     def __init__(self, http: httpx.Client, key: str):
         self.http, self.key = http, key

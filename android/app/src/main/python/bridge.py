@@ -11,8 +11,12 @@ import sqlite3
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+import sections
 from politician_stat_tracker import mapdata, official_facts, officials, photos, sync, votes
-from politician_stat_tracker.civicgrid import everyone_for
+from politician_stat_tracker.civicgrid import everyone_for, lookup_due, sync_leader
+from politician_stat_tracker.keys import (
+    CIVICGRID, OPTIONAL_SERVICES, SERVICES, KeyRing, Service, Source, test_key,
+)
 from politician_stat_tracker.mapdata import PLACE_CODE, Place, atlas, town_outlines
 from politician_stat_tracker.member import STATES, Member, describe, seat_label
 from politician_stat_tracker.net import SyncError
@@ -25,16 +29,36 @@ MAP_SIZE = 100_000  # length of a map's longer side, in the whole numbers sent t
 COUNTRY = "US"
 
 _folder: Path | None = None
+_keys: KeyRing | None = None
 
 
 class Stopped(Exception):
     """The user stopped a download. What had arrived is already saved."""
 
 
-def start(folder: str) -> str | None:
-    """Set where data is kept, and check it can be opened. Returns a problem, if any."""
-    global _folder
+class Vault:
+    """Lets KeyRing use the phone's encrypted store, which has read, write and delete."""
+
+    def __init__(self, phone):
+        self.phone = phone
+
+    def get_password(self, _app: str, entry: str) -> str | None:
+        return self.phone.read(entry)
+
+    def set_password(self, _app: str, entry: str, key: str) -> None:
+        self.phone.write(entry, key)
+
+    def delete_password(self, _app: str, entry: str) -> None:
+        self.phone.delete(entry)
+
+
+def start(folder: str, vault=None) -> str | None:
+    """Set where data and keys are kept, and check the data can be opened. Returns a problem,
+    if any."""
+    global _folder, _keys
     _folder = Path(folder)
+    if vault is not None or _keys is None:
+        _keys = KeyRing(Vault(vault) if vault is not None else None)
     try:
         _store().close()
     except (OSError, sqlite3.Error) as error:
@@ -54,17 +78,13 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _as_of(synced: datetime | None) -> str | None:
-    return f"{synced.astimezone():%Y-%m-%d %H:%M}" if synced else None
-
-
 # Members
 
 def members() -> str:
     with _store() as store:
         people, seats = store.members(), store.committee_members()
         return json.dumps({
-            "asOf": _as_of(store.members_synced_at()),
+            "asOf": sections.as_of(store.members_synced_at()),
             "stale": store.members_stale(_now()),
             "states": [{"code": code, "name": name} for code, name in STATES.items()],
             "committees": [
@@ -125,7 +145,7 @@ def member_votes(bioguide: str) -> str | None:
     chambers = votes.vote_chambers(person)
     return json.dumps({
         "status": {
-            "asOf": _as_of(synced), "stale": bool(chambers) and is_stale(synced, _now()),
+            "asOf": sections.as_of(synced), "stale": bool(chambers) and is_stale(synced, _now()),
             # Members with the same job share one download.
             "job": "votes:" + "+".join(chambers),
             # The first download of Senate votes is slow enough to outlast the app's screen.
@@ -170,6 +190,9 @@ def place(place_id: str, last_county: str) -> str | None:
         found = everyone_for(store, store.members(), here, date.today()) if here else None
         synced = officials.people_synced_at(store)
         drawn = county is None or town_outlines(store, here.state) is not None
+        asking = here and here.level == "town" and not found.mayor_known
+        due = asking and lookup_due(store, here, _now())
+    has_key = _keys.get(CIVICGRID.slot) is not None
     trail = [here and places.places[here.state], county, here if here is not county else None]
     inside = places.inside(county or here)
     note = ""
@@ -196,7 +219,10 @@ def place(place_id: str, last_county: str) -> str | None:
             for o in sorted(found.officials, key=official_facts.listed_order)
         ] if found else [],
         "notes": found.notes if found else [],
-        "status": {"asOf": _as_of(synced), "stale": is_stale(synced, _now()), "job": "people"},
+        # The one download that asks CivicGrid about this town, where nobody else knows its mayor
+        "askLeader": bool(asking and synced and has_key and due),
+        "offerKey": bool(asking and not has_key),
+        "status": sections.status("people", synced),
     })
 
 
@@ -278,6 +304,7 @@ def official(place_id: str, official_id: str) -> str | None:
         "note": official_facts.LEGISLATOR_NOTE if person.is_legislator
         else official_facts.OTHER_NOTE,
         "url": person.url if person.url.startswith(("https://", "http://")) else "",
+        "legislator": person.is_legislator,
     })
 
 
@@ -291,7 +318,112 @@ def official_photo(place_id: str, official_id: str) -> str:
                   lambda: photos.fetch_official_photo(folder, official_id, image))
 
 
+# The other tabs
+
+def section(kind: str, person_id: str, place_id: str, chosen: str) -> str | None:
+    """A tab of a member of Congress or, with a place, of a state legislator."""
+    picked = json.loads(chosen)
+    if kind.startswith("state-"):
+        found = _official(place_id, person_id)
+        if found is None:
+            return None
+        here, person = found
+        with _store() as store:
+            if kind == "state-bills":
+                return json.dumps(sections.bills_of_state(store, _keys, person, picked))
+            return json.dumps(
+                sections.committees_of_state(store, _keys, person, picked, here.state))
+    with _store() as store:
+        person = _member(store, person_id)
+        if person is None:
+            return None
+        describe_tab = {"bills": sections.bills, "committees": sections.committees,
+                        "donors": sections.donors}[kind]
+        return json.dumps(describe_tab(store, _keys, person, picked))
+
+
+def update_section(kind: str, person_id: str, place_id: str, force: bool, progress) -> str | None:
+    """`force` when the user asked for it, rather than the data being old."""
+    state = ""
+    if kind.startswith("state-"):
+        found = _official(place_id, person_id)
+        person = found and found[1]
+        state = found[0].state if found else ""
+    else:
+        with _store() as store:
+            person = _member(store, person_id)
+    job = person and sections.job(_folder / "tracker.db", _keys, kind, person, state, force)
+    return _download(progress, job) if job else None
+
+
+# API keys
+
+def _services(entry: str) -> list[Service]:
+    return [s for s in (*SERVICES, *OPTIONAL_SERVICES) if s.slot.entry == entry]
+
+
+def keys() -> str:
+    """Every key the user can enter. The keys themselves are never sent to the screen."""
+    slots = dict.fromkeys(s.slot for s in (*SERVICES, *OPTIONAL_SERVICES))
+    listed = []
+    for slot in slots:
+        services, saved = _services(slot.entry), _keys.get(slot)
+        listed.append({
+            "id": slot.entry,
+            "name": " and ".join(s.name for s in services),
+            "optional": services[0] in OPTIONAL_SERVICES,
+            "unlocks": [f"{s.name}: {s.unlocks[0].lower()}{s.unlocks[1:]}" for s in services],
+            "saved": saved is not None,
+            "lasting": saved is None or saved[1] is not Source.SESSION,
+            "signup": slot.signup_url,
+        })
+    return json.dumps(listed)
+
+
+def save_key(entry: str, typed: str) -> str | None:
+    """Returns a problem, if any."""
+    key = typed.strip()
+    if not key or not key.isascii() or not key.isprintable() or " " in key:
+        return "That does not look like a key. Copy it again, without anything around it."
+    if _keys.save(key, _services(entry)[0].slot) is Source.SESSION:
+        return "The phone's secure storage did not accept the key, so it will be forgotten " \
+               "when the app closes."
+    return None
+
+
+def remove_key(entry: str) -> str | None:
+    try:
+        _keys.remove(_services(entry)[0].slot)
+    except Exception as error:  # whatever the phone's store raises
+        return f"The key could not be removed: {error}"
+    return None
+
+
+def check_key(entry: str, typed: str) -> str:
+    """Try the typed key, or without one the saved key, on each of its sites."""
+    services = _services(entry)
+    saved = _keys.get(services[0].slot)
+    key = typed.strip() or (saved[0] if saved else "")
+    if not key:
+        return "Paste a key first."
+    results = [(s.name, test_key(s, key).value) for s in services]
+    return "\n".join(f"{name}: {text[0].lower()}{text[1:]}." for name, text in results)
+
+
 # Downloads
+
+def update_leader(place_id: str, progress) -> str | None:
+    """Ask CivicGrid who leads a town. Free keys allow 100 questions a day."""
+    here, saved = atlas().places[place_id], _keys.get(CIVICGRID.slot)
+    if saved is None:
+        return None
+
+    def job(report):
+        report(f"Asking CivicGrid about {here.name}")
+        sync_leader(_folder / "tracker.db", here, saved[0])
+
+    return _download(progress, job)
+
 
 def update_people(progress) -> str | None:
     return _download(

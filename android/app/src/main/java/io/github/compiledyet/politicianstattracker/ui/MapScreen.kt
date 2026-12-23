@@ -56,7 +56,9 @@ private val BUTTONS = listOf("DC", "PR", "GU", "VI", "AS", "MP")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MapScreen(model: MapModel, onOpen: (place: String, Official) -> Unit) {
+fun MapScreen(
+    model: MapModel, onAddKey: () -> Unit, onOpen: (place: String, Official) -> Unit,
+) {
     LifecycleResumeEffect(model) {
         model.opened()
         onPauseOrDispose { model.left() }
@@ -85,7 +87,7 @@ fun MapScreen(model: MapModel, onOpen: (place: String, Official) -> Unit) {
                     MapSide(model, place, Modifier.weight(1f).fillMaxHeight())
                     Surface(Modifier.width(minOf(this@BoxWithConstraints.maxWidth / 2, 360.dp)).fillMaxHeight(),
                         color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                        Panel(model, place, onOpen)
+                        Panel(model, place, onAddKey, onOpen)
                     }
                 } else {
                     val sheet = rememberBottomSheetState(SheetValue.PartiallyExpanded,
@@ -95,7 +97,7 @@ fun MapScreen(model: MapModel, onOpen: (place: String, Official) -> Unit) {
                         scope.launch { sheet.partialExpand() }
                     }
                     BottomSheetScaffold(
-                        { Panel(model, place, onOpen) },
+                        { Panel(model, place, onAddKey, onOpen) },
                         scaffoldState = rememberBottomSheetScaffoldState(sheet),
                         sheetPeekHeight = maxHeight * 0.45f,
                     ) { padding -> MapSide(model, place, Modifier.fillMaxSize().padding(padding)) }
@@ -171,7 +173,9 @@ private fun Trail(place: PlaceView, onOpen: (String) -> Unit) {
 /** Who represents the place, or what lies in it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Panel(model: MapModel, place: PlaceView, onOpen: (String, Official) -> Unit) {
+private fun Panel(
+    model: MapModel, place: PlaceView, onAddKey: () -> Unit, onOpen: (String, Official) -> Unit,
+) {
     val country = place.trail.size == 1
     val inside = country || model.showInside
     Column(Modifier.fillMaxSize()) {
@@ -185,7 +189,7 @@ private fun Panel(model: MapModel, place: PlaceView, onOpen: (String, Official) 
                 text = { Text("${place.insideKind} (${place.inside.size})") },
                 unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (inside) Inside(model, place, country) else Officials(model, place, onOpen)
+        if (inside) Inside(model, place, country) else Officials(model, place, onAddKey, onOpen)
     }
 }
 
@@ -221,7 +225,9 @@ private fun PlaceRow(place: PlaceItem, chosen: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Officials(model: MapModel, place: PlaceView, onOpen: (String, Official) -> Unit) {
+private fun Officials(
+    model: MapModel, place: PlaceView, onAddKey: () -> Unit, onOpen: (String, Official) -> Unit,
+) {
     val job = model.jobs[place.status.job]
     val position = rememberLazyListState()
     LaunchedEffect(place.id) { position.scrollToItem(0) }
@@ -244,7 +250,14 @@ private fun Officials(model: MapModel, place: PlaceView, onOpen: (String, Offici
             items(officials, key = Official::id) { OfficialRow(it) { onOpen(place.id, it) } }
         }
         item(key = "notes") {
-            Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) { place.notes.forEach { Muted(it) } }
+            Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
+                place.notes.forEach { Muted(it) }
+                model.leaderNews?.let { Muted(it) }
+                if (place.offerKey) {
+                    Muted("CivicGrid, an optional free service, lists more mayors and town leaders.")
+                    TextButton(onAddKey) { Text("Add a CivicGrid key") }
+                }
+            }
         }
         if (!urgent) item(key = "status last") { freshness() }
     }

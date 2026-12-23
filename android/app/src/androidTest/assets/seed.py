@@ -5,7 +5,10 @@ import time
 from datetime import datetime, timezone
 
 import bridge
-from politician_stat_tracker import mapdata, officials, photos, sync, votes
+from politician_stat_tracker import (
+    civicgrid, congress_api, fec_api, mapdata, officials, photos, state_bills, sync, votes,
+)
+from politician_stat_tracker.keys import TestResult
 from politician_stat_tracker.net import SyncError
 from politician_stat_tracker.votes import Vote
 
@@ -42,6 +45,16 @@ TEXAS = [
 ]
 
 
+COMMITTEES = {TEXAS[1]["id"]: [
+    {"name": "Finance", "role": "chair", "chamber": "upper", "subcommittee": False, "url": ""}]}
+
+
+def bill(number, title):
+    return {"congress": 119, "type": "HR", "number": str(number), "title": title,
+            "introduced": f"2025-02-{number:02d}", "action_date": "2026-01-05",
+            "action": "Referred to a committee."}
+
+
 def vote(number, kind, question, title="A bill to do a thing"):
     return Vote(f"H2026-{number}", "House", 2026, number, f"2026-03-{number:02d}", f"H.R. {number}",
                 question, title, "Passed", kind, "https://clerk.house.gov/Votes/20261")
@@ -61,7 +74,7 @@ def fill():
             (vote(2, "other", "On Agreeing to the Amendment"), {"A000001": "No"}),
             (vote(3, "passage", "On Passage"), {"A000001": "Not Voting"})])
         store.set_meta("votes_synced_at:House", now.isoformat())
-        store.put_cache("people:TX", {"people": TEXAS, "committees": {}})
+        store.put_cache("people:TX", {"people": TEXAS, "committees": COMMITTEES})
         store.put_cache(officials.SYNCED, None)
         store.put_cache(mapdata._cache_key("TX"),
                         {HOUSTON: mapdata.atlas().outlines["48201"]})  # as large as its county
@@ -80,6 +93,27 @@ def map_offline(*_args):
     raise SyncError("Could not reach the map source.")
 
 
+def saves(key, data):
+    """A download that needs a key and stores `data`."""
+    def download(path, *arguments):
+        if "wrong-key" in arguments:
+            raise SyncError("The site rejected your API key. Check it in Settings.")
+        with bridge._store() as store:
+            store.put_cache(key(*arguments), data)
+    return download
+
+
+def committee_news(_path, codes, *_rest):
+    soon = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    with bridge._store() as store:
+        store.save_meetings([{
+            "id": "1", "updated": "x", "starts": soon, "title": "A hearing about farms",
+            "type": "Hearing", "status": "Postponed", "codes": ["hsag00"], "url": ""}])
+        store.put_cache("meetings", None)
+        for code in codes:
+            store.put_cache(f"referrals:{code}", [{**bill(8, "A farm bill"), "referred": "2026-12-01"}])
+
+
 def slow_votes(_path, _member, report):
     for done in range(1, 600):
         report(f"Downloading 2026 Senate votes slowly, as the site requires: {done} of 600")
@@ -91,3 +125,21 @@ votes.sync_member_votes = slow_votes
 photos.fetch_photo = lambda *_args: None
 officials.sync_people = map_offline
 mapdata.sync_outlines = map_offline
+
+congress_api.sync_bills = saves(lambda member, *_: f"bills:{member}", {
+    "sponsored": [bill(1, "An early bill"), bill(2, "A later bill")],
+    "cosponsored": [bill(3, "A friend's bill")], "complete": True})
+congress_api.sync_committees = committee_news
+fec_api.sync_donors = saves(lambda member, *_: f"donors:{member.id}", {
+    "election": 2026, "periods": [2026], "campaigns": ["BAKER FOR CONGRESS"],
+    "committees": [{"id": f"C{n}", "name": f"PAC number {n}", "kind": "PAC", "total": 9000.0 - n,
+                    "count": 2} for n in range(7)],
+    "employers": [{"name": "RICE UNIVERSITY", "total": 8300.0, "count": 5}]})
+state_bills.sync_state_bills = saves(lambda _state, person, *_: state_bills.cache_key(person), {
+    "total": 1, "bills": [{
+        "session": "89R", "number": "SB 5", "title": "A bill about water", "introduced": "2025-02-01",
+        "action_date": "2025-03-01", "action": "Read first time", "role": "Sponsor", "url": ""}]})
+bridge.sync_leader = saves(lambda place, *_: civicgrid._cache_key(place), {
+    "name": "Lee Leader", "title": "Mayor", "verified": "2026-12-01", "url": ""})
+bridge.test_key = lambda _service, key: \
+    TestResult.REJECTED if key == "wrong-key" else TestResult.OK

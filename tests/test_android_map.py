@@ -44,7 +44,7 @@ def test_the_country_needs_no_download(tmp_path):
     data = place()
     assert len(data["inside"]) == 56 and data["insideKind"] == "States"
     assert data["officials"] == [] and data["outlines"] is None
-    assert data["status"] == {"asOf": None, "stale": True, "job": "people"}
+    assert data["status"]["asOf"] is None and data["status"]["stale"]
     assert len(json.loads(bridge.drawing(data["drawing"]))["areas"]) == 51
 
 

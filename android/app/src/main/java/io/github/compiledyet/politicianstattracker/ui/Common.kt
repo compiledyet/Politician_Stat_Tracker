@@ -154,7 +154,7 @@ private val COUNTS = Regex("""(\d+) of (\d+)""")
 @Composable
 fun Freshness(
     status: Status, job: Downloads.Job?, onUpdate: () -> Unit,
-    onStop: (() -> Unit)? = null,
+    onStop: (() -> Unit)? = null, onAddKey: () -> Unit = {},
 ) {
     val running = job?.running == true
     Column(Modifier.fillMaxWidth()) {
@@ -163,12 +163,14 @@ fun Freshness(
                 status.asOf?.let { "As of $it." },
                 when {
                     running -> "${job.text}…"
+                    status.needsKey != null -> status.needsKey
                     job?.problem != null -> job.problem
                     status.asOf == null -> "Not downloaded yet."
                     else -> null
                 },
             ).joinToString(" "), Modifier.weight(1f))
             when {
+                !running && status.needsKey != null -> TextButton(onAddKey) { Text("Add API key") }
                 !running -> TextButton(onUpdate) { Text("Update") }
                 onStop != null -> TextButton(onStop, enabled = !job.stopping) { Text("Stop") }
             }

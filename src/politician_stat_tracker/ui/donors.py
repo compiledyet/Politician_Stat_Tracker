@@ -6,29 +6,11 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QLabel, QPushButton
 
-from ..fec_api import sync_donors
+from ..fec_api import EMPLOYER_NOTE, EMPTY, TOP, campaign_text, money, sync_donors, tie_note
 from ..keys import FEC
 from ..member import Member
 from .section import SectionTab
 from .table import Column, LinkedTable, RecordTable, export_csv
-
-TOP = 5
-EMPTY = {"election": None, "committees": [], "employers": []}
-
-
-def money(amount: float) -> str:
-    return f"${amount:,.0f}"
-
-
-def tie_note(ranked: list[dict]) -> str:
-    """Contribution limits make ties common, so say when the cut-off is arbitrary."""
-    if len(ranked) <= TOP:
-        return ""
-    last = ranked[TOP - 1]["total"]
-    tied = sum(g["total"] == last for g in ranked[TOP:])
-    if not tied:
-        return ""
-    return f"{tied} more gave the same amount as fifth place ({money(last)})."
 
 
 def amount_columns() -> list[Column]:
@@ -77,11 +59,7 @@ class DonorsTab(SectionTab):
         self.body.addWidget(self.employers, 1)
         self.employer_ties = self._note()
         self.body.addWidget(self.employer_ties)
-        self.body.addWidget(self._note(
-            "These are personal gifts added up by the employer each donor wrote down, not gifts "
-            "from the companies, which cannot give to candidates. Employers written in different "
-            "ways may be listed separately. Retired, self-employed and blank answers are left out."
-        ))
+        self.body.addWidget(self._note(EMPLOYER_NOTE))
 
     def _heading(self, text: str) -> QHBoxLayout:
         label = QLabel(text)
@@ -108,14 +86,7 @@ class DonorsTab(SectionTab):
     def display(self, member: Member) -> None:
         cached = self.store.get_cache(f"donors:{member.id}")
         self._data = cached[1] if cached else EMPTY
-        if not cached:
-            text = ""
-        elif not self._data["election"]:
-            text = f"The FEC lists no {member.chamber} campaign for this member yet."
-        else:
-            first, last = self._data["periods"][0] - 1, self._data["periods"][-1]
-            text = (f"{self._data['election']} {member.chamber} campaign, money received "
-                    f"{first}–{last}. " + "; ".join(self._data["campaigns"]))
+        text = campaign_text(self._data, member.chamber) if cached else ""
         self.campaign.setText(text)
         for label, name in ((self.ties, "committees"), (self.employer_ties, "employers")):
             note = tie_note(self._data[name])

@@ -6,32 +6,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.compiledyet.politicianstattracker.App
 import io.github.compiledyet.politicianstattracker.Profile
-import kotlinx.coroutines.launch
 
-private val TABS = listOf("Overview", "Votes")
+private val TABS = listOf("Overview", "Bills", "Votes", "Donors", "Committees")
 
 @Composable
-fun MemberScreen(app: App, id: String, onBack: () -> Unit) {
+fun MemberScreen(app: App, id: String, onAddKey: () -> Unit, onBack: () -> Unit) {
     // A pair, to tell "still reading" from "there is no such member".
     val read by produceState<Pair<Profile?, Boolean>>(null to false, id) {
         value = app.backend.member(id) to true
@@ -40,7 +34,7 @@ fun MemberScreen(app: App, id: String, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         ProfileHeader(profile?.name.orEmpty(), profile?.headline.orEmpty(), onBack)
         when {
-            profile != null -> Tabs(app, profile)
+            profile != null -> Tabs(app, profile, onAddKey)
             finished -> Message("This member is not in the saved data.")
             else -> Centered { CircularProgressIndicator() }
         }
@@ -48,22 +42,11 @@ fun MemberScreen(app: App, id: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Tabs(app: App, profile: Profile) {
-    val pager = rememberPagerState { TABS.size }
-    val scope = rememberCoroutineScope()
-    PrimaryTabRow(pager.targetPage) {
-        TABS.forEachIndexed { index, title ->
-            Tab(pager.targetPage == index, { scope.launch { pager.animateScrollToPage(index) } },
-                text = { Text(title) },
-                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-    HorizontalPager(pager, Modifier.fillMaxSize()) { page ->
-        when (TABS[page]) {
-            "Overview" -> Overview(app, profile)
-            // Only the tab you stop at loads, so passing by downloads nothing.
-            "Votes" -> VotesTab(app, profile.id, open = pager.settledPage == page)
-        }
+private fun Tabs(app: App, profile: Profile, onAddKey: () -> Unit) = ProfileTabs(TABS) { tab, open ->
+    when (tab) {
+        "Overview" -> Overview(app, profile)
+        "Votes" -> VotesTab(app, profile.id, open)
+        else -> SectionTab(app, tab.lowercase(), profile.id, "", open, onAddKey)
     }
 }
 

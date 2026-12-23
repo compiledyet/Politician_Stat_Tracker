@@ -55,33 +55,41 @@ fun AppScreens(app: App) {
                 composable("$CONGRESS/list") {
                     CongressScreen(members) { navigation.push("$CONGRESS/member/$it") }
                 }
-                memberScreen(app, CONGRESS, navigation)
+                sharedScreens(app, CONGRESS, navigation)
             }
             navigation("$MAP/place", MAP) {
                 composable("$MAP/place") {
-                    MapScreen(map) { place, official ->
+                    MapScreen(map, { navigation.push("$MAP/keys") }) { place, official ->
                         navigation.push(
                             if (official.member) "$MAP/member/${official.id}"
                             else "$MAP/official/$place/${Uri.encode(official.id)}")
                     }
                 }
-                memberScreen(app, MAP, navigation)
+                sharedScreens(app, MAP, navigation)
                 composable("$MAP/official/{place}/{id}") { entry ->
                     OfficialScreen(app, entry.arguments?.getString("place").orEmpty(),
-                        entry.arguments?.getString("id").orEmpty()) { navigation.popBackStack() }
+                        entry.arguments?.getString("id").orEmpty(),
+                        { navigation.push("$MAP/keys") }) { navigation.popBackStack() }
                 }
             }
             navigation("$SETTINGS/all", SETTINGS) {
-                composable("$SETTINGS/all") { SettingsScreen() }
+                composable("$SETTINGS/all") {
+                    SettingsScreen { navigation.push("$SETTINGS/keys") }
+                }
+                composable("$SETTINGS/keys") { KeysScreen(app) { navigation.popBackStack() } }
             }
         }
     }
 }
 
-private fun NavGraphBuilder.memberScreen(app: App, tab: String, navigation: NavController) =
+/** Screens that open inside the tab they were opened from. */
+private fun NavGraphBuilder.sharedScreens(app: App, tab: String, navigation: NavController) {
     composable("$tab/member/{id}") { entry ->
-        MemberScreen(app, entry.arguments?.getString("id").orEmpty()) { navigation.popBackStack() }
+        MemberScreen(app, entry.arguments?.getString("id").orEmpty(),
+            { navigation.push("$tab/keys") }) { navigation.popBackStack() }
     }
+    composable("$tab/keys") { KeysScreen(app) { navigation.popBackStack() } }
+}
 
 @Composable
 private fun BottomBar(navigation: NavController) {

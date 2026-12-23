@@ -64,6 +64,9 @@ class Downloads(private val app: App) {
 
     fun stop(name: String) = change(name) { it.copy(stopping = true, text = "Stopping") }
 
+    /** Lets failed downloads start by themselves again. */
+    fun forgetProblems() = all.update { jobs -> jobs.mapValues { it.value.copy(problem = null) } }
+
     private fun change(name: String, edit: (Job) -> Job) =
         all.update { jobs -> jobs[name]?.let { jobs + (name to edit(it)) } ?: jobs }
 
