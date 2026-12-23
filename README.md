@@ -1,3 +1,5 @@
+<img width="256" height="256" alt="image" src="https://github.com/user-attachments/assets/75ec2c9b-6a53-42a1-9b83-2683b490ca30" />
+
 # Politician Stat Tracker
 
 A free, open-source, dark-themed desktop app for Windows and Linux that shows public data about
