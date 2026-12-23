@@ -6,11 +6,12 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QComboBox, QHBoxLayout
 
-from ..congress_api import bill_label, bill_link, bill_order, bills_synced_at, sync_bills
+from ..congress_api import bill_link, bills_synced_at, sync_bills
 from ..keys import CONGRESS
 from ..member import Member
+from ..tables import BILLS
 from .section import SectionTab
-from .table import Column, LinkedTable
+from .table import LinkedTable
 
 
 class BillsTab(SectionTab):
@@ -27,12 +28,7 @@ class BillsTab(SectionTab):
         self.which.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         self.which.currentIndexChanged.connect(self._show_list)
         self.table = LinkedTable(
-            [
-                Column("Introduced", lambda b: b["introduced"], width=95),
-                Column("Bill", lambda b: bill_label(b["type"], b["number"]), bill_order, 105),
-                Column("Title", lambda b: b["title"], stretch=True),
-                Column("Latest action", lambda b: f"{b['action_date']}  {b['action']}", width=230),
-            ],
+            BILLS,
             bill_link, "Open on Congress.gov", order=Qt.SortOrder.DescendingOrder,
         )
         bar = QHBoxLayout()

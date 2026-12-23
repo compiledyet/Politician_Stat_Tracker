@@ -74,8 +74,10 @@ fun AppScreens(app: App) {
             }
             navigation("$SETTINGS/all", SETTINGS) {
                 composable("$SETTINGS/all") {
-                    SettingsScreen { navigation.push("$SETTINGS/keys") }
+                    SettingsScreen({ navigation.push("$SETTINGS/keys") },
+                        { navigation.push("$SETTINGS/licenses") })
                 }
+                composable("$SETTINGS/licenses") { LicensesScreen(app) { navigation.popBackStack() } }
                 composable("$SETTINGS/keys") { KeysScreen(app) { navigation.popBackStack() } }
             }
         }

@@ -7,11 +7,12 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QTabWidget, QVBoxLayout, QWidget
 
 from ..congress_api import (
-    MAX_REFERRALS, RECENT, bill_label, bill_link, bill_order, committee_codes,
-    committees_synced_at, sync_committees, timing, when,
+    MAX_REFERRALS, RECENT, bill_link, committee_codes, committees_synced_at, sync_committees,
+    timing,
 )
 from ..keys import CONGRESS
 from ..member import Member
+from ..tables import MEETINGS, REFERRALS
 from .section import SectionTab
 from .table import Column, LinkedTable, RecordTable
 
@@ -36,20 +37,11 @@ class CommitteesTab(SectionTab):
         self.about.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
 
         self.meetings = LinkedTable(
-            [
-                Column("When", when, lambda m: m["starts"], 125),
-                Column("Status", timing, width=90),
-                Column("Type", lambda m: m["type"], width=90),
-                Column("Topic", lambda m: m["title"], stretch=True),
-            ],
+            MEETINGS,
             lambda m: m["url"], "Open on Congress.gov", order=Qt.SortOrder.DescendingOrder,
         )
         self.referrals = LinkedTable(
-            [
-                Column("Referred", lambda b: b["referred"], width=95),
-                Column("Bill", lambda b: bill_label(b["type"], b["number"]), bill_order, 105),
-                Column("Title", lambda b: b["title"], stretch=True),
-            ],
+            REFERRALS,
             bill_link, "Open on Congress.gov", order=Qt.SortOrder.DescendingOrder,
         )
         self.details = QTabWidget()

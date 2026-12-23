@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 import bridge
 from politician_stat_tracker import (
-    civicgrid, congress_api, fec_api, mapdata, officials, photos, state_bills, sync, votes,
+    civicgrid, congress_api, fec_api, finances, mapdata, officials, photos, state_bills, sync, votes,
 )
 from politician_stat_tracker.keys import TestResult
 from politician_stat_tracker.net import SyncError
@@ -61,6 +61,7 @@ def vote(number, kind, question, title="A bill to do a thing"):
 
 
 def fill():
+    disagree()
     now = datetime.now(timezone.utc)
     committees = [("HSAG", "Agriculture", None, None)]
     with bridge._store() as store:
@@ -78,6 +79,10 @@ def fill():
         store.put_cache(officials.SYNCED, None)
         store.put_cache(mapdata._cache_key("TX"),
                         {HOUSTON: mapdata.atlas().outlines["48201"]})  # as large as its county
+
+
+def disagree():
+    bridge._agreed = bridge._offered = None
 
 
 def empty():
@@ -143,3 +148,30 @@ bridge.sync_leader = saves(lambda place, *_: civicgrid._cache_key(place), {
     "name": "Lee Leader", "title": "Mayor", "verified": "2026-12-01", "url": ""})
 bridge.test_key = lambda _service, key: \
     TestResult.REJECTED if key == "wrong-key" else TestResult.OK
+
+
+class SenateSite:
+    statement = "You must agree to the made-up statement."
+    agreement = "I understand the made-up statement"
+
+    def accept(self):
+        pass
+
+
+def trade(asset, day, amount):
+    return {"day": day, "action": "Purchase", "asset": asset, "ticker": "", "amount": amount,
+            "owner": "Spouse", "status": "New", "note": ""}
+
+
+def finance_report(number, state, kind, *trades):
+    return {"id": number, "kind": kind, "filed": "2026-06-03", "url": "https://example.gov/" + number,
+            "state": state, "trades": list(trades)}
+
+
+bridge.SenateSite = SenateSite
+finances.sync_house = saves(lambda member, *_: f"finances:House:{member.id}", [
+    finance_report("1", "read", "Trade report", trade("Small Company", "2026-05-05", "$1,001 - $15,000"),
+                   trade("Large Company", "2026-05-01", "$15,001 - $50,000")),
+    finance_report("2", "link", "Annual report")])
+finances.sync_senate = saves(lambda member, *_: f"finances:Senate:{member.id}", [
+    finance_report("3", "read", "Trade report", trade("Senate Company", "2026-05-05", "$1,001 - $15,000"))])

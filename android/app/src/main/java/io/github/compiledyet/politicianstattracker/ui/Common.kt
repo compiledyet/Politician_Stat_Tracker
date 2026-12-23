@@ -171,8 +171,8 @@ fun Freshness(
             ).joinToString(" "), Modifier.weight(1f))
             when {
                 !running && status.needsKey != null -> TextButton(onAddKey) { Text("Add API key") }
-                !running -> TextButton(onUpdate) { Text("Update") }
-                onStop != null -> TextButton(onStop, enabled = !job.stopping) { Text("Stop") }
+                !running && status.canUpdate -> TextButton(onUpdate) { Text("Update") }
+                running && onStop != null -> TextButton(onStop, enabled = !job.stopping) { Text("Stop") }
             }
         }
         if (running) {

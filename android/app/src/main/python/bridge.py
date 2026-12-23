@@ -7,8 +7,11 @@ run on any computer. Each call opens its own Store, as calls come from several t
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
+import time
 from datetime import date, datetime, timezone
+from importlib.metadata import distributions
 from pathlib import Path
 
 import sections
@@ -22,14 +25,19 @@ from politician_stat_tracker.member import STATES, Member, describe, seat_label
 from politician_stat_tracker.net import SyncError
 from politician_stat_tracker.officials import Official
 from politician_stat_tracker.projection import country_projection, local_projection
+from politician_stat_tracker.senate_trades import SOURCE as SENATE_SOURCE, SenateSite
 from politician_stat_tracker.shapes import unpack
 from politician_stat_tracker.store import Store, is_stale
+from politician_stat_tracker.tables import MEMBERS, OFFICIALS, VOTES, with_link, write_csv
 
 MAP_SIZE = 100_000  # length of a map's longer side, in the whole numbers sent to the screen
 COUNTRY = "US"
+KEEP_SHARED = 24 * 60 * 60  # seconds a shared file stays, for apps slow to read it
 
 _folder: Path | None = None
 _keys: KeyRing | None = None
+_offered: SenateSite | None = None  # its statement is on the screen
+_agreed: SenateSite | None = None  # the user agreed to it, until the app closes
 
 
 class Stopped(Exception):
@@ -322,6 +330,14 @@ def official_photo(place_id: str, official_id: str) -> str:
 
 def section(kind: str, person_id: str, place_id: str, chosen: str) -> str | None:
     """A tab of a member of Congress or, with a place, of a state legislator."""
+    found = _section(kind, person_id, place_id, chosen)
+    if found is None:
+        return None
+    found["shares"] = [label for label, _, _, records in found.pop("tables") if records]
+    return json.dumps(found)
+
+
+def _section(kind: str, person_id: str, place_id: str, chosen: str) -> dict | None:
     picked = json.loads(chosen)
     if kind.startswith("state-"):
         found = _official(place_id, person_id)
@@ -330,20 +346,22 @@ def section(kind: str, person_id: str, place_id: str, chosen: str) -> str | None
         here, person = found
         with _store() as store:
             if kind == "state-bills":
-                return json.dumps(sections.bills_of_state(store, _keys, person, picked))
-            return json.dumps(
-                sections.committees_of_state(store, _keys, person, picked, here.state))
+                return sections.bills_of_state(store, _keys, person, picked)
+            return sections.committees_of_state(store, _keys, person, picked, here.state)
     with _store() as store:
         person = _member(store, person_id)
         if person is None:
             return None
+        if kind == "finances":
+            return sections.trades(store, person, picked, _agreed)
         describe_tab = {"bills": sections.bills, "committees": sections.committees,
                         "donors": sections.donors}[kind]
-        return json.dumps(describe_tab(store, _keys, person, picked))
+        return describe_tab(store, _keys, person, picked)
 
 
 def update_section(kind: str, person_id: str, place_id: str, force: bool, progress) -> str | None:
     """`force` when the user asked for it, rather than the data being old."""
+    global _agreed
     state = ""
     if kind.startswith("state-"):
         found = _official(place_id, person_id)
@@ -352,8 +370,105 @@ def update_section(kind: str, person_id: str, place_id: str, force: bool, progre
     else:
         with _store() as store:
             person = _member(store, person_id)
-    job = person and sections.job(_folder / "tracker.db", _keys, kind, person, state, force)
-    return _download(progress, job) if job else None
+    job = person and sections.job(
+        _folder / "tracker.db", _keys, _agreed, kind, person, state, force)
+    problem = _download(progress, job) if job else None
+    if kind == "finances" and problem and problem.startswith(SENATE_SOURCE):
+        # The visit may have expired or been refused; ask again rather than keep trying.
+        _agreed = None
+    return problem
+
+
+# The Senate disclosure site
+
+def senate_statement() -> str:
+    """{"statement", "agreement"} in the site's own words, or {"problem"}."""
+    global _offered
+    try:
+        _offered = SenateSite()
+    except SyncError as error:
+        return json.dumps({"problem": f"{error} You can still look up reports on the Senate site."})
+    return json.dumps({"statement": _offered.statement, "agreement": _offered.agreement})
+
+
+def agree_to_senate() -> str | None:
+    """Call only after the user has agreed to the statement. Returns a problem, if any."""
+    global _offered, _agreed
+    if _offered is None:
+        return "Open the statement again to agree to it."
+    site, _offered = _offered, None
+    try:
+        site.accept()
+    except SyncError as error:
+        return f"{error} You can still look up reports on the Senate site."
+    _agreed = site
+    return None
+
+
+# CSV files
+
+def share_section(kind: str, person_id: str, place_id: str, chosen: str, label: str) -> str | None:
+    """Write what a tab shows to a file. Returns its path."""
+    found = _section(kind, person_id, place_id, chosen)
+    for name, file_name, columns, records in found["tables"] if found else ():
+        if name == label:
+            return _write(file_name, columns, records)
+    return None
+
+
+def share_votes(bioguide: str, ids: str) -> str | None:
+    """`ids` are the votes shown, in their order."""
+    with _store() as store:
+        person = _member(store, bioguide)
+        cast = {pair[0].id: pair for pair in store.votes_by(person)} if person else {}
+    shown = [cast[i] for i in json.loads(ids) if i in cast]
+    return _write(f"{person.name} votes", with_link(VOTES, lambda r: r[0].url), shown) \
+        if person else None
+
+
+def share_members(ids: str) -> str:
+    with _store() as store:
+        people = {m.id: m for m in store.members()}
+    return _write("members", MEMBERS, [people[i] for i in json.loads(ids) if i in people])
+
+
+def share_officials(place_id: str) -> str | None:
+    here = atlas().places.get(place_id)
+    if here is None:
+        return None
+    with _store() as store:
+        found = everyone_for(store, store.members(), here, date.today()).officials
+    return _write(f"{here.full_name} officials", OFFICIALS,
+                  sorted(found, key=official_facts.listed_order))
+
+
+def _write(name: str, columns, records) -> str:
+    folder = _folder / "shared"
+    folder.mkdir(exist_ok=True)
+    for old in folder.iterdir():
+        if time.time() - old.stat().st_mtime > KEEP_SHARED:
+            old.unlink(missing_ok=True)
+    path = folder / (re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "-", name) + ".csv")
+    write_csv(path, columns, records)
+    return str(path)
+
+
+# Licenses
+
+def licenses() -> str:
+    """The licenses of the Python libraries in the app, from the files they come with."""
+    found = {}
+    for library in distributions():
+        # Android builds leave out the list of a library's files, so go by the names it declares.
+        names = dict.fromkeys(library.metadata.get_all("License-File") or ())
+        texts = [text for name in names
+                 if (text := library.read_text(f"licenses/{name}") or library.read_text(name))] \
+            or [text for name in ("LICENSE", "LICENSE.txt", "License")
+                if (text := library.read_text(name))][:1]
+        if texts:
+            found[library.metadata["Name"]] = "\n\n".join(texts)
+    return json.dumps([{"name": name, "text": text}
+                       for name, text in sorted(found.items(), key=lambda x: x[0].lower())])
 
 
 # API keys

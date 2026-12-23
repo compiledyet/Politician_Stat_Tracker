@@ -105,6 +105,8 @@ class MembersModel(private val app: App) : ViewModel() {
 
     fun refresh() = app.downloads.start(JOB) { app.backend.updateMembers(it) }
 
+    suspend fun share(): String? = app.backend.shareMembers(shown)
+
     private companion object {
         const val JOB = "members"
     }

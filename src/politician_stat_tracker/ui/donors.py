@@ -6,18 +6,12 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QLabel, QPushButton
 
-from ..fec_api import EMPLOYER_NOTE, EMPTY, TOP, campaign_text, money, sync_donors, tie_note
+from ..fec_api import EMPLOYER_NOTE, EMPTY, TOP, campaign_text, sync_donors, tie_note
 from ..keys import FEC
 from ..member import Member
+from ..tables import DONOR_COMMITTEES, EMPLOYERS
 from .section import SectionTab
-from .table import Column, LinkedTable, RecordTable, export_csv
-
-
-def amount_columns() -> list[Column]:
-    return [
-        Column("Total", lambda g: money(g["total"]), lambda g: g["total"], 100),
-        Column("Gifts", lambda g: f"{g['count']:,}", lambda g: g["count"], 70),
-    ]
+from .table import LinkedTable, RecordTable, export_csv
 
 
 class DonorsTab(SectionTab):
@@ -32,8 +26,7 @@ class DonorsTab(SectionTab):
         self.campaign.setTextFormat(Qt.TextFormat.PlainText)
 
         self.committees = LinkedTable(
-            [Column("Name", lambda g: g["name"], stretch=True),
-             Column("Kind", lambda g: g["kind"], width=150), *amount_columns()],
+            DONOR_COMMITTEES,
             lambda g: f"https://www.fec.gov/data/committee/{g['id']}/" if g["id"] else "",
             "Open on FEC.gov", sort_column=2, order=Qt.SortOrder.DescendingOrder,
         )
@@ -41,9 +34,7 @@ class DonorsTab(SectionTab):
         self.show_all.toggled.connect(self._show_lists)
         self.ties = self._note()
         self.employers = RecordTable(
-            [Column("Employer", lambda g: g["name"], stretch=True), *amount_columns()],
-            sort_column=1, order=Qt.SortOrder.DescendingOrder,
-        )
+            EMPLOYERS, sort_column=1, order=Qt.SortOrder.DescendingOrder)
 
         self.body.addWidget(self.campaign)
         bar = self._heading("Top 5 PACs and committees")

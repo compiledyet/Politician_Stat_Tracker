@@ -43,7 +43,7 @@ class MapModel(private val app: App, private val saved: SavedStateHandle) : View
     init {
         viewModelScope.launch { app.downloads.jobs.collect { jobs = it } }
         viewModelScope.launch {
-            app.backend.keyChanges.drop(1).collect { read(saved[PLACE] ?: "") }
+            app.backend.accessChanges.drop(1).collect { read(saved[PLACE] ?: "") }
         }
         viewModelScope.launch {
             // Any finished download can change what is shown here.
@@ -117,6 +117,8 @@ class MapModel(private val app: App, private val saved: SavedStateHandle) : View
             matches = app.backend.searchPlaces(text)
         }
     }
+
+    suspend fun share(place: PlaceView): String? = app.backend.shareOfficials(place.id)
 
     // Downloads
 

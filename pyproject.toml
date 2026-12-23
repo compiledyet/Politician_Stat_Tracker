@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "politician-stat-tracker"
-version = "0.1.0"
+version = "0.2.0"
 description = "Dark-themed desktop app for public data about members of the U.S. Congress and state officials"
 readme = "README.md"
 license = "MIT"

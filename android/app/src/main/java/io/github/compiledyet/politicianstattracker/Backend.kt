@@ -57,19 +57,43 @@ class Backend(private val app: App) {
         kind: String, person: String, place: String, chosen: Map<String, String>,
     ): Section? = read("section", kind, person, place, json.encodeToString(chosen))
 
+    // CSV files. Each answers with the path of a new file.
+
+    suspend fun shareSection(
+        kind: String, person: String, place: String, chosen: Map<String, String>, list: String,
+    ): String? = call(
+        "share_section", kind, person, place, json.encodeToString(chosen), list)?.toString()
+
+    suspend fun shareVotes(id: String, votes: List<Vote>): String? =
+        call("share_votes", id, json.encodeToString(votes.map(Vote::id)))?.toString()
+
+    suspend fun shareMembers(members: List<Member>): String? =
+        call("share_members", json.encodeToString(members.map(Member::id)))?.toString()
+
+    suspend fun shareOfficials(place: String): String? = call("share_officials", place)?.toString()
+
+    suspend fun licenses(): List<License> = read("licenses")!!
+
+    // The Senate disclosure site
+
+    suspend fun senateStatement(): Statement = read("senate_statement")!!
+
+    /** Only after the user has agreed to the statement. */
+    suspend fun agreeToSenate(): String? = changeAccess("agree_to_senate")
+
     // API keys. They go into Python but never come back out.
 
     private val changes = MutableStateFlow(0)
 
-    /** Goes up when a key is saved or removed. */
-    val keyChanges: StateFlow<Int> = changes.asStateFlow()
+    /** Goes up when a key is saved or removed, or the Senate's statement is agreed to. */
+    val accessChanges: StateFlow<Int> = changes.asStateFlow()
 
     suspend fun keys(): List<ApiKey> = read("keys")!!
     suspend fun checkKey(id: String, typed: String): String = call("check_key", id, typed).toString()
-    suspend fun saveKey(id: String, typed: String): String? = changeKey("save_key", id, typed)
-    suspend fun removeKey(id: String): String? = changeKey("remove_key", id)
+    suspend fun saveKey(id: String, typed: String): String? = changeAccess("save_key", id, typed)
+    suspend fun removeKey(id: String): String? = changeAccess("remove_key", id)
 
-    private suspend fun changeKey(name: String, vararg arguments: Any): String? {
+    private suspend fun changeAccess(name: String, vararg arguments: Any): String? {
         val problem = call(name, *arguments)?.toString()
         app.downloads.forgetProblems() // a rejected key may be why they failed
         changes.update { it + 1 }
@@ -159,6 +183,8 @@ data class Status(
     val stale: Boolean,
     val job: String,
     val long: Boolean = false,
+    /** False while the user has to agree to something first. */
+    val canUpdate: Boolean = true,
     /** Why a key is needed, while it is missing. */
     val needsKey: String? = null,
 )
@@ -264,7 +290,19 @@ data class Section(
     val choices: List<SectionChoice>,
     val text: String,
     val groups: List<EntryGroup>,
+    /** The lists that can be shared as CSV files. */
+    val shares: List<String>,
+    /** Whether the Senate's statement has to be agreed to before downloading. */
+    val senate: Boolean = false,
 )
+
+@Serializable
+data class Statement(
+    val statement: String = "", val agreement: String = "", val problem: String? = null,
+)
+
+@Serializable
+data class License(val name: String, val text: String)
 
 @Serializable
 data class SectionChoice(

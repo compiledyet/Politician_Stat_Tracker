@@ -19,8 +19,10 @@ from ..state_bills import MAX_PAGES, PAGE, cache_key, sync_state_bills
 from ..store import Store
 from .overview import fill_form
 from .photo import PhotoLabel
+from ..tables import STATE_BILLS, STATE_COMMITTEES
 from .section import SectionTab
-from .table import Column, LinkedTable
+from .table import LinkedTable
+
 
 class OfficialOverview(QWidget):
     def __init__(self, photo_folder: Path):
@@ -66,12 +68,7 @@ class StateCommittees(QWidget):
         self.note.setObjectName("muted")
         self.note.setWordWrap(True)
         self.table = LinkedTable(
-            [
-                Column("Committee", lambda c: c["name"], stretch=True),
-                Column("Role", lambda c: c["role"].capitalize(), width=120),
-                Column("Type", lambda c: "Subcommittee" if c["subcommittee"] else "Committee",
-                       width=115),
-            ],
+            STATE_COMMITTEES,
             lambda c: c["url"], "Open the committee's page",
         )
         bar = QHBoxLayout()
@@ -96,14 +93,7 @@ class StateBills(SectionTab):
         super().__init__(store, keys)
         self.db_path, self.state = db_path, ""
         self.table = LinkedTable(
-            [
-                Column("Latest", lambda b: b["action_date"], width=95),
-                Column("Bill", lambda b: b["number"], width=90),
-                Column("Role", lambda b: b["role"], width=90),
-                Column("Title", lambda b: b["title"], stretch=True),
-                Column("Latest action", lambda b: b["action"], width=170),
-                Column("Session", lambda b: b["session"], width=80),
-            ],
+            STATE_BILLS,
             lambda b: b["url"], "Open on Open States", order=Qt.SortOrder.DescendingOrder,
         )
         self.heading = QLabel()

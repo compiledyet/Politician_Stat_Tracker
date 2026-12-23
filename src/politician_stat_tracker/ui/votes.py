@@ -10,8 +10,10 @@ from ..member import Member
 from ..votes import (
     NOT_VOTING, PRESENT, Vote, describe_votes, sync_member_votes, vote_chambers, votes_synced_at,
 )
+from ..tables import VOTES
 from .section import SectionTab
-from .table import Column, LinkedTable
+from .table import LinkedTable
+
 
 class VotesTab(SectionTab):
     def __init__(self, store, keys, db_path: Path):
@@ -35,15 +37,7 @@ class VotesTab(SectionTab):
             box.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
             box.currentIndexChanged.connect(self._filter)
         self.table = LinkedTable(
-            [
-                Column("Date", lambda r: r[0].day,
-                       lambda r: (r[0].day, r[0].chamber, r[0].number), 95),
-                Column("Voted", lambda r: r[1], width=80),
-                Column("Bill", lambda r: r[0].issue, width=105),
-                Column("Question", lambda r: r[0].question, width=150),
-                Column("About", lambda r: r[0].title, stretch=True),
-                Column("Result", lambda r: r[0].result, width=85),
-            ],
+            VOTES,
             lambda r: r[0].url, "Open official record", order=Qt.SortOrder.DescendingOrder,
         )
         bar = QHBoxLayout()

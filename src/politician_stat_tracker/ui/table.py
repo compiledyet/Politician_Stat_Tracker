@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import csv
 from collections.abc import Callable
-from dataclasses import dataclass
 from pathlib import Path
 
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, QUrl
@@ -13,16 +11,8 @@ from PySide6.QtWidgets import (
     QAbstractItemView, QBoxLayout, QFileDialog, QMessageBox, QPushButton, QTableView, QWidget,
 )
 
+from ..tables import Column, with_link, write_csv
 from .header import MINIMUM, ResizeHeader, tint
-
-
-@dataclass(frozen=True)
-class Column:
-    title: str
-    text: Callable[[object], str]
-    sort: Callable[[object], object] | None = None  # defaults to the text
-    width: int | None = None
-    stretch: bool = False  # shares the space the other columns leave
 
 
 class RecordModel(QAbstractTableModel):
@@ -141,13 +131,7 @@ class RecordTable(QTableView):
         return self.records.records[index.row()] if index.isValid() else None
 
     def write_csv(self, path: Path) -> None:
-        # The byte-order mark makes Excel read accented names correctly.
-        with open(path, "w", newline="", encoding="utf-8-sig") as file:
-            writer = csv.writer(file)
-            columns = self.csv_columns()
-            writer.writerow(c.title for c in columns)
-            for record in self.records.records:
-                writer.writerow(c.text(record) for c in columns)
+        write_csv(path, self.csv_columns(), self.records.records)
 
     def csv_columns(self) -> list[Column]:
         return self.records.columns
@@ -185,7 +169,7 @@ class LinkedTable(RecordTable):
             QDesktopServices.openUrl(QUrl(link))
 
     def csv_columns(self) -> list[Column]:
-        return [*self.records.columns, Column("Link", self._link)]
+        return with_link(self.records.columns, self._link)
 
 
 def export_csv(parent: QWidget, table: RecordTable, suggested_name: str) -> None:

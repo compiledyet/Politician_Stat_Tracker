@@ -51,14 +51,14 @@ fun SectionTab(
     val position = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val jobs by app.downloads.jobs.collectAsState()
-    val keyChanges by app.backend.keyChanges.collectAsState()
+    val accessChanges by app.backend.accessChanges.collectAsState()
     val job = data?.let { jobs[it.status.job] }
 
     fun update(name: String, force: Boolean) = app.downloads.start(name) {
         app.backend.updateSection(kind, person, place, force, it)
     }
 
-    LaunchedEffect(kind, person, open, chosen, job?.revision, keyChanges) {
+    LaunchedEffect(kind, person, open, chosen, job?.revision, accessChanges) {
         if (!open) return@LaunchedEffect
         val read = app.backend.section(kind, person, place, chosen) ?: return@LaunchedEffect
         data = read
@@ -88,14 +88,18 @@ fun SectionTab(
             Freshness(section.status, job, { update(section.status.job, force = true) },
                 { app.downloads.stop(section.status.job) }, onAddKey)
         }
+        if (section.senate) item(key = "senate") { SenateCard(app) }
         items(front, key = { "choice ${it.id}" }) { choice ->
             Choice(choice.label, choice.options.map { it.id to it.name }, choice.chosen) {
                 choose(choice.id, it)
             }
         }
-        if (section.text.isNotEmpty() || behind.isNotEmpty()) item(key = "text") {
+        if (section.text.isNotEmpty() || behind.isNotEmpty() || section.shares.isNotEmpty()) item(key = "text") {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(section.text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                if (section.shares.isNotEmpty()) ShareButton(section.shares) {
+                    app.backend.shareSection(kind, person, place, chosen, it)
+                }
                 if (behind.isNotEmpty()) FilterButton(
                     behind.count { it.chosen != it.options.first().id }) { filtering = true }
             }

@@ -179,8 +179,11 @@ private fun Panel(
     val country = place.trail.size == 1
     val inside = country || model.showInside
     Column(Modifier.fillMaxSize()) {
-        Text(place.name, Modifier.padding(horizontal = 16.dp, vertical = 8.dp).semantics { heading() },
-            style = MaterialTheme.typography.titleLarge)
+        Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(place.name, Modifier.weight(1f).padding(vertical = 8.dp).semantics { heading() },
+                style = MaterialTheme.typography.titleLarge)
+            if (!inside && place.officials.isNotEmpty()) ShareButton { model.share(place) }
+        }
         if (!country) PrimaryTabRow(if (inside) 1 else 0,
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
             Tab(!inside, { model.showInside = false }, text = { Text("Officials") },

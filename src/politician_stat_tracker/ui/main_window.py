@@ -16,6 +16,7 @@ from ..store import Store
 from ..net import SyncError
 from ..sync import sync_members
 from ..text import fold
+from ..tables import MEMBERS
 from .bills import BillsTab
 from .committees import CommitteesTab
 from .donors import DonorsTab
@@ -23,7 +24,7 @@ from .finances import FinancesTab
 from .map_page import MapPage
 from .overview import OverviewTab
 from .setup_dialog import SetupDialog
-from .table import Column, RecordTable, export_csv
+from .table import RecordTable, export_csv
 from .task import Task
 from .votes import VotesTab
 
@@ -102,13 +103,7 @@ class MainWindow(QMainWindow):
         filters.addWidget(self.status, 1, 1)
         filters.addWidget(self.committee, 2, 0, 1, 2)
 
-        self.table = RecordTable(
-            [
-                Column("Name", lambda m: m.name, lambda m: fold(m.sort_name), stretch=True),
-                Column("Party", lambda m: m.party, width=105),
-                Column("Seat", lambda m: m.seat, width=115),
-            ]
-        )
+        self.table = RecordTable(MEMBERS)
         self.table.selectionModel().currentRowChanged.connect(self._row_changed)
 
         self.count = QLabel()

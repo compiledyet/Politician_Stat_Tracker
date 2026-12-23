@@ -88,11 +88,15 @@ private fun Members(
     }
     LazyColumn(Modifier.fillMaxSize(), position) {
         item(key = "status") {
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                val count = model.shown.size
-                Muted("$count member${if (count == 1) "" else "s"}" +
-                    (asOf?.let { "  ·  data as of $it" } ?: "") + if (updating) "  ·  updating…" else "")
-                if (problem != null && !updating) Muted(problem)
+            Row(Modifier.padding(start = 16.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    val count = model.shown.size
+                    Muted("$count member${if (count == 1) "" else "s"}" +
+                        (asOf?.let { "  ·  data as of $it" } ?: "") + if (updating) "  ·  updating…" else "")
+                    if (problem != null && !updating) Muted(problem)
+                }
+                if (model.shown.isNotEmpty()) ShareButton { model.share() }
             }
         }
         items(model.shown, key = Member::id) { member ->

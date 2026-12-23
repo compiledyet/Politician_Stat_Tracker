@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import io.github.compiledyet.politicianstattracker.App
 import io.github.compiledyet.politicianstattracker.Profile
 
-private val TABS = listOf("Overview", "Bills", "Votes", "Donors", "Committees")
+private val TABS = listOf("Overview", "Bills", "Votes", "Donors", "Committees", "Finances")
 
 @Composable
 fun MemberScreen(app: App, id: String, onAddKey: () -> Unit, onBack: () -> Unit) {

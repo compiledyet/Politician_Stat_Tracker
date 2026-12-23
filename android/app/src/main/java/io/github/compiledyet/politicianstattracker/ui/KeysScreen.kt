@@ -42,7 +42,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun KeysScreen(app: App, onBack: () -> Unit) {
-    val changes by app.backend.keyChanges.collectAsState()
+    val changes by app.backend.accessChanges.collectAsState()
     val keys by produceState(emptyList<ApiKey>(), changes) { value = app.backend.keys() }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         ProfileHeader("API keys", "Free, and only needed for some tabs", onBack)

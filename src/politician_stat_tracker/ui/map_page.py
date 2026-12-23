@@ -21,6 +21,7 @@ from ..official_facts import district_order, listed_order
 from ..officials import Official, officials_for, people_synced_at, sync_people
 from ..store import Store, is_stale
 from ..text import fold
+from ..tables import OFFICIALS
 from .map_view import MapView, country_path, local_paths
 from .official_profile import OfficialProfile
 from .table import Column, RecordTable, export_csv
@@ -186,13 +187,7 @@ class MapPage(QWidget):
             Column("Party", lambda o: o.party, width=95),
         ])
         self.table.setAccessibleName("Officials")
-        self.table.csv_columns = lambda: [
-            Column("Name", lambda o: o.name), Column("Office", lambda o: o.office),
-            Column("District", lambda o: o.district), Column("Party", lambda o: o.party),
-            Column("Level", lambda o: o.level), Column("Source", lambda o: o.source),
-            Column("Checked", lambda o: o.checked), Column("Note", lambda o: o.warning),
-            Column("Link", lambda o: o.url),
-        ]
+        self.table.csv_columns = lambda: OFFICIALS
         self.table.clicked.connect(self._open_official)
         self.table.activated.connect(self._open_official)
         self.notes = QLabel()

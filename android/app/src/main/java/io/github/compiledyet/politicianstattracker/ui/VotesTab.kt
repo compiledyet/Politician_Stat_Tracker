@@ -113,6 +113,7 @@ fun VotesTab(app: App, id: String, open: Boolean) {
         item(key = "summary") {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(votes.summary, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                if (shown.isNotEmpty()) ShareButton { app.backend.shareVotes(id, shown) }
                 FilterButton(listOf(passageOnly, answer != null, order != "new").count { it }) {
                     filtering = true
                 }
