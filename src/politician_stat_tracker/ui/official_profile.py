@@ -12,68 +12,16 @@ from PySide6.QtWidgets import (
 )
 
 from ..keys import OPEN_STATES, KeyRing
-from ..member import STATES, years_months
-from ..officials import CHAMBERS, Official, committees_of
+from ..official_facts import LEGISLATOR_NOTE, OTHER_NOTE, describe, headline
+from ..officials import Official, committees_of
 from ..photos import fetch_official_photo, official_photo_path
 from ..state_bills import MAX_PAGES, PAGE, cache_key, sync_state_bills
 from ..store import Store
-from .overview import fill_form, format_date
+from .overview import fill_form
 from .photo import PhotoLabel
+from ..tables import STATE_BILLS, STATE_COMMITTEES
 from .section import SectionTab
-from .table import Column, LinkedTable
-
-LEGISLATOR_NOTE = ("Votes, donors and stock trades are not shown: there is no free national source "
-                   "for them at state level.")
-OTHER_NOTE = ("Only an overview is shown: there is no free national source for this office's "
-              "bills, votes, donors or trades.")
-
-
-def show_date(value: str) -> str:
-    try:
-        return format_date(date.fromisoformat(value))
-    except ValueError:  # some records only give a year or a month
-        return value
-
-
-def describe(official: Official, state: str, today: date) -> list[tuple[str, str]]:
-    person, role = official.person, official.role
-    rows = []
-    if born := person.get("born"):
-        try:
-            age = years_months(date.fromisoformat(born), today)[0]
-            rows.append(("Age", f"{age} (born {show_date(born)})"))
-        except ValueError:
-            rows.append(("Born", born))
-    rows += [("Party", official.party or "Not listed"), ("Position", official.office),
-             ("State", STATES[state])]
-    if official.district:
-        rows.append(("District", official.district))
-    if role.get("start"):
-        rows.append(("Listed term began", show_date(role["start"])))
-    if role.get("end"):
-        ending = show_date(role["end"])
-        if official.ended:
-            ending += "\nThis date has passed, so the record may be out of date."
-        rows.append(("Listed term ends", ending))
-    earlier = [
-        f"{CHAMBERS.get(r['type'], r['type'].capitalize())}"
-        f"{', district ' + r['district'] if r['district'] else ''}"
-        f" ({r['start'][:4] or '?'}–{r['end'][:4] or 'now'})"
-        for r in person.get("roles", []) if r is not role and r != role
-    ]
-    if earlier:
-        rows.append(("Other listed roles", "\n".join(earlier)))
-    for office in person.get("offices", []):
-        text = "\n".join(filter(None, (office.get("address", "").replace(";", ", "),
-                                       office.get("voice", ""))))
-        if text:
-            rows.append((f"{office.get('classification', 'Office').capitalize()} office"
-                         .replace("Primary office", "Office"), text))
-    if person.get("email"):
-        rows.append(("Email", person["email"]))
-    rows.append(("Source", official.source + (
-        f", checked {show_date(official.checked)}" if official.checked else "")))
-    return rows
+from .table import LinkedTable
 
 
 class OfficialOverview(QWidget):
@@ -120,12 +68,7 @@ class StateCommittees(QWidget):
         self.note.setObjectName("muted")
         self.note.setWordWrap(True)
         self.table = LinkedTable(
-            [
-                Column("Committee", lambda c: c["name"], stretch=True),
-                Column("Role", lambda c: c["role"].capitalize(), width=120),
-                Column("Type", lambda c: "Subcommittee" if c["subcommittee"] else "Committee",
-                       width=115),
-            ],
+            STATE_COMMITTEES,
             lambda c: c["url"], "Open the committee's page",
         )
         bar = QHBoxLayout()
@@ -150,14 +93,7 @@ class StateBills(SectionTab):
         super().__init__(store, keys)
         self.db_path, self.state = db_path, ""
         self.table = LinkedTable(
-            [
-                Column("Latest", lambda b: b["action_date"], width=95),
-                Column("Bill", lambda b: b["number"], width=90),
-                Column("Role", lambda b: b["role"], width=90),
-                Column("Title", lambda b: b["title"], stretch=True),
-                Column("Latest action", lambda b: b["action"], width=170),
-                Column("Session", lambda b: b["session"], width=80),
-            ],
+            STATE_BILLS,
             lambda b: b["url"], "Open on Open States", order=Qt.SortOrder.DescendingOrder,
         )
         self.heading = QLabel()
@@ -227,10 +163,7 @@ class OfficialProfile(QWidget):
     def show_official(self, official: Official, state: str) -> None:
         self.official, self.state = official, state
         self.name_label.setText(official.name)
-        self.role_label.setText(" · ".join(filter(None, (
-            official.party, official.office,
-            f"District {official.district}" if official.district[:1].isdigit()
-            else official.district, STATES[state], official.warning))))
+        self.role_label.setText(headline(official, state))
         legislator = official.is_legislator
         self.note.setText(LEGISLATOR_NOTE if legislator else OTHER_NOTE)
         for tab in (self.bills, self.committees):

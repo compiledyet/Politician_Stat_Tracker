@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from .text import fold
+
 STATES = {
     "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California",
     "CO": "Colorado", "CT": "Connecticut", "DE": "Delaware", "FL": "Florida", "GA": "Georgia",
@@ -101,6 +103,18 @@ class Member:
         return "Delegate (non-voting)" if self.state in NON_VOTING else "Representative"
 
     @property
+    def headline(self) -> str:
+        """The line under the member's name on their profile."""
+        text = f"{self.party} · {self.role} · {self.state_name}"
+        if not self.is_current:
+            text += f" · Former member (left the current list by {self.former_since})"
+        return text
+
+    @property
+    def search_text(self) -> str:
+        return fold(f"{self.name} {self.sort_name} {self.state_name} {self.seat}")
+
+    @property
     def born(self) -> date | None:
         value = self.record.get("bio", {}).get("birthday")
         return date.fromisoformat(value) if value else None
@@ -181,3 +195,57 @@ def seat_label(term: dict) -> str:
     if district is None or district < 0:
         return term["state"]
     return f"{term['state']}-{district:02d}" if district else f"{term['state']} at-large"
+
+
+def format_date(day: date) -> str:
+    return f"{day:%B} {day.day}, {day.year}"
+
+
+def format_duration(years: int, months: int) -> str:
+    parts = [f"{n} {unit}{'' if n == 1 else 's'}" for n, unit in
+             ((years, "year"), (months, "month")) if n]
+    return ", ".join(parts) or "less than a month"
+
+
+def describe(member: Member, today: date) -> list[tuple[str, str]]:
+    """The label/value pairs shown on the Overview screen."""
+    born, age = member.born, member.age(today)
+    party = member.party
+    if member.caucus and member.caucus != party:
+        party += f" (caucuses with {member.caucus}s)"
+
+    if member.chamber == "Senate" or member.state == "PR":
+        place = member.state_name
+    elif district := member.term.get("district"):
+        place = f"{member.state_name}, District {district}"
+    else:
+        place = f"{member.state_name}, at-large"
+
+    position = (
+        f"{format_duration(*member.time_in_position(today))}"
+        f" (since {format_date(member.position_since)})"
+    )
+    election = member.next_election(today)
+    if election is None:
+        next_election = "Not applicable (former member)"
+    else:
+        next_election = format_date(election.day)
+        if election.already_held:
+            next_election += (
+                f"\nThe {format_date(election.already_held)} election for this seat is over. "
+                "This is the regular election after it."
+            )
+        elif member.was_appointed:
+            next_election += "\nThis member was appointed, so a special election may come sooner."
+
+    return [
+        ("Age", f"{age} (born {format_date(born)})" if born else "Not listed"),
+        ("Party", party),
+        ("Represents", place),
+        ("Position", member.role),
+        ("Years in position", position),
+        ("Total in Congress", f"About {member.years_in_congress(today):.1f} years"),
+        ("Current term ends" if member.is_current else "Last term was due to end",
+         format_date(member.term_end)),
+        ("Next regular election", next_election),
+    ]

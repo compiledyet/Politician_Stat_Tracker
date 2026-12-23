@@ -8,63 +8,9 @@ from PySide6.QtWidgets import (
     QFormLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget,
 )
 
-from ..member import Member, seat_label
+from ..member import Member, describe, seat_label
 from .photo import PhotoLabel
 from .table import Column, RecordTable, export_csv
-
-
-def format_date(day: date) -> str:
-    return f"{day:%B} {day.day}, {day.year}"
-
-
-def format_duration(years: int, months: int) -> str:
-    parts = [f"{n} {unit}{'' if n == 1 else 's'}" for n, unit in
-             ((years, "year"), (months, "month")) if n]
-    return ", ".join(parts) or "less than a month"
-
-
-def describe(member: Member, today: date) -> list[tuple[str, str]]:
-    """The label/value pairs shown on the Overview tab."""
-    born, age = member.born, member.age(today)
-    party = member.party
-    if member.caucus and member.caucus != party:
-        party += f" (caucuses with {member.caucus}s)"
-
-    if member.chamber == "Senate" or member.state == "PR":
-        place = member.state_name
-    elif district := member.term.get("district"):
-        place = f"{member.state_name}, District {district}"
-    else:
-        place = f"{member.state_name}, at-large"
-
-    position = (
-        f"{format_duration(*member.time_in_position(today))}"
-        f" (since {format_date(member.position_since)})"
-    )
-    election = member.next_election(today)
-    if election is None:
-        next_election = "Not applicable (former member)"
-    else:
-        next_election = format_date(election.day)
-        if election.already_held:
-            next_election += (
-                f"\nThe {format_date(election.already_held)} election for this seat is over. "
-                "This is the regular election after it."
-            )
-        elif member.was_appointed:
-            next_election += "\nThis member was appointed, so a special election may come sooner."
-
-    return [
-        ("Age", f"{age} (born {format_date(born)})" if born else "Not listed"),
-        ("Party", party),
-        ("Represents", place),
-        ("Position", member.role),
-        ("Years in position", position),
-        ("Total in Congress", f"About {member.years_in_congress(today):.1f} years"),
-        ("Current term ends" if member.is_current else "Last term was due to end",
-         format_date(member.term_end)),
-        ("Next regular election", next_election),
-    ]
 
 
 def fill_form(form: QFormLayout, rows: list[tuple[str, str]]) -> None:

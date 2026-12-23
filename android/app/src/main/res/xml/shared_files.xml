@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only this folder can be read by the app a CSV file is shared with. Keys and data are elsewhere. -->
+<paths>
+    <files-path name="shared" path="shared/" />
+</paths>

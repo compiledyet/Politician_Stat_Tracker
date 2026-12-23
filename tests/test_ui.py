@@ -10,7 +10,8 @@ from conftest import load
 from politician_stat_tracker.keys import KeyRing, TestResult
 from politician_stat_tracker.net import SyncError
 from politician_stat_tracker.sync import sync_members
-from politician_stat_tracker.ui import bills, donors, main_window, photo, setup_dialog, theme, votes
+from politician_stat_tracker import votes
+from politician_stat_tracker.ui import bills, donors, main_window, photo, setup_dialog, theme
 from politician_stat_tracker.ui import finances as finances_ui
 from politician_stat_tracker.ui.finances import StatementDialog
 from politician_stat_tracker.ui.main_window import MainWindow

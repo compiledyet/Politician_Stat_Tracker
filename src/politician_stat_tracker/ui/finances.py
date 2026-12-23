@@ -9,47 +9,14 @@ from PySide6.QtWidgets import (
     QCheckBox, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget,
 )
 
-from ..finances import (
-    LINK, READ, SCANNED, START, UNREADABLE, all_trades, cache_key, sync_house, sync_senate,
-)
+from ..finances import START, all_trades, cache_key, summary_text, sync_house, sync_senate
 from ..member import Member
 from ..net import SyncError
 from ..senate_trades import HOME, SenateSite
+from ..tables import REPORTS, TRADES
 from .section import SectionTab
-from .table import Column, LinkedTable
+from .table import LinkedTable
 from .task import Task
-
-
-def describe_report(report: dict) -> str:
-    if report["state"] == READ:
-        count = len(report["trades"])
-        return f"{count} trade{'' if count == 1 else 's'}, listed above"
-    return {
-        SCANNED: "Scanned paper form: open the original to see its trades",
-        UNREADABLE: "Could not be read reliably: open the original to see its trades",
-        LINK: "Lists assets, income and debts: open the original",
-    }[report["state"]]
-
-
-def summary_text(reports: list[dict]) -> str:
-    trades = sum(len(r["trades"]) for r in reports)
-    read = sum(r["state"] == READ for r in reports)
-    missing = sum(r["state"] in (SCANNED, UNREADABLE) for r in reports)
-    if not read and not missing:
-        return "No trade reports found since January 2025."
-    if not read:
-        return (f"{missing} trade report{'' if missing == 1 else 's'} since January 2025, which the app "
-                "cannot read. Open the originals below to see their trades.")
-    text = f"{trades:,} trades in {read} trade report{'' if read == 1 else 's'} since January 2025."
-    if missing:
-        text += (f" Not included: {missing} more trade report{'' if missing == 1 else 's'} the app "
-                 "cannot read, listed below. Open them to see their trades.")
-    return text
-
-
-def trade_note(trade: dict) -> str:
-    status = trade["status"] if trade["status"] not in ("", "New") else ""
-    return "; ".join(part for part in (status, trade["note"]) if part)
 
 
 class StatementDialog(QDialog):
@@ -100,24 +67,11 @@ class FinancesTab(SectionTab):
         self.summary = QLabel()
         self.summary.setWordWrap(True)
         self.trades = LinkedTable(
-            [
-                Column("Traded", lambda t: t["day"], width=85),
-                Column("Action", lambda t: t["action"], width=95),
-                Column("Asset", lambda t: t["asset"], stretch=True),
-                Column("Amount range", lambda t: t["amount"],
-                       lambda t: lowest_amount(t["amount"]), 155),
-                Column("Owner", lambda t: t["owner"], width=105),
-                Column("Days to disclose", lambda t: str(t["days"]), lambda t: t["days"], 110),
-                Column("Notes", trade_note, width=75),
-            ],
+            TRADES,
             lambda t: t["url"], "Open original report", order=Qt.SortOrder.DescendingOrder,
         )
         self.reports = LinkedTable(
-            [
-                Column("Filed", lambda r: r["filed"], width=95),
-                Column("Report", lambda r: r["kind"], width=230),
-                Column("Contents", describe_report, stretch=True),
-            ],
+            REPORTS,
             lambda r: r["url"], "Open original", order=Qt.SortOrder.DescendingOrder,
         )
         self.body.addWidget(self.senate_bar)
@@ -220,11 +174,3 @@ class FinancesTab(SectionTab):
             self.site = None
         super()._failed(name, error)
 
-
-def lowest_amount(text: str) -> float:
-    """For sorting only: the lower end of a reported range."""
-    digits = text.partition("$")[2].partition("-")[0].replace(",", "").strip()
-    try:
-        return float(digits)
-    except ValueError:
-        return 0.0

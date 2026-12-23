@@ -6,19 +6,12 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QComboBox, QHBoxLayout
 
-from ..congress_api import bill_label, bill_url, sync_bills
+from ..congress_api import bill_link, bills_synced_at, sync_bills
 from ..keys import CONGRESS
 from ..member import Member
+from ..tables import BILLS
 from .section import SectionTab
-from .table import Column, LinkedTable
-
-
-def bill_order(bill: dict) -> tuple:
-    return bill["type"], int(bill["number"]) if bill["number"].isdigit() else 0
-
-
-def bill_link(bill: dict) -> str:
-    return bill_url(bill["congress"], bill["type"], bill["number"])
+from .table import LinkedTable
 
 
 class BillsTab(SectionTab):
@@ -35,12 +28,7 @@ class BillsTab(SectionTab):
         self.which.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         self.which.currentIndexChanged.connect(self._show_list)
         self.table = LinkedTable(
-            [
-                Column("Introduced", lambda b: b["introduced"], width=95),
-                Column("Bill", lambda b: bill_label(b["type"], b["number"]), bill_order, 105),
-                Column("Title", lambda b: b["title"], stretch=True),
-                Column("Latest action", lambda b: f"{b['action_date']}  {b['action']}", width=230),
-            ],
+            BILLS,
             bill_link, "Open on Congress.gov", order=Qt.SortOrder.DescendingOrder,
         )
         bar = QHBoxLayout()
@@ -54,8 +42,7 @@ class BillsTab(SectionTab):
         return f"{self.member.name} {self.which.currentData()} bills.csv"
 
     def synced_at(self, member: Member) -> datetime | None:
-        cached = self.store.get_cache(f"bills:{member.id}")
-        return cached[0] if cached and cached[1].get("complete", True) else None
+        return bills_synced_at(self.store, member.id)
 
     def job(self, member, key, force):
         return lambda report: sync_bills(self.db_path, member.id, key, report)

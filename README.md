@@ -2,7 +2,7 @@
 
 # Politician Stat Tracker
 
-A free, open-source, dark-themed desktop app for Windows and Linux that shows public data about
+A free, open-source, dark-themed app for Windows, Linux and Android that shows public data about
 members of the U.S. Congress, state officials and mayors. It is not affiliated with any government
 body, party or campaign.
 
@@ -13,7 +13,8 @@ body, party or campaign.
 > **Provided as is.** The software comes with no warranty of any kind, and you use it at your own
 > risk. See the [license](LICENSE).
 
-**Status:** version 0.1. The Open States and CivicGrid lookups have not yet been tried with real keys.
+**Status:** version 0.2. The Open States and CivicGrid lookups have not yet been tried with real keys,
+and the Android app has mostly been tested on virtual phones.
 
 ## What it shows
 
@@ -58,6 +59,10 @@ shown for a place.
   warn about it or block it. If so, you can run the app from source instead.
 - **Linux:** there is no download yet. [Run it from source](#run-from-source), or
   [build the AppImage](#build-the-packages) yourself.
+- **Android:** get the `.apk` file from the same
+  [releases page](https://github.com/compiledyet/Politician_Stat_Tracker/releases) and open it on a
+  64-bit phone with Android 8 or newer. Android asks you to allow installs from the app you opened it
+  with. The app does not update itself: install a newer `.apk` over it to keep your data.
 
 ## Run from source
 
@@ -108,11 +113,34 @@ keyring they are kept in memory until the app closes. You can also set `PST_API_
 `PST_OPENSTATES_KEY` and `PST_CIVICGRID_KEY`, which take priority. Keys are never written to a plain
 file.
 
+## Android app
+
+The Android app shows the same information as the desktop app. It needs a 64-bit phone with Android 8
+or newer. Lists are cards that open when tapped, and the button beside them filters and sorts. The share
+button sends a list to another app as a CSV file. **Search** in the bottom menu finds members on the
+Congress tab and places on the Map tab.
+
+[API keys](#api-keys) work as on the desktop: enter your own under **Settings > Add or change keys**. They
+are encrypted by the phone's secure storage and left out of backups, so enter them again on a new phone.
+
+On the map, tap a place to open it, pinch or use the buttons to zoom, and pull the panel up for the full
+list. The panel also lists every place, for use with a screen reader. The Back button goes up one level.
+
+Its screens are written for Android, and use the same Python code as the desktop app for data. The
+first download of Senate votes goes on when you leave the app, with a notification that can stop it.
+
 ## Tests
 
 ```
 python -m pytest            # offline, no keys needed
 python -m pytest -m live    # checks the real data sources
+```
+
+The Android screens have their own tests, which need an emulator or a phone:
+
+```powershell
+cd android
+.\gradlew.bat connectedDebugAndroidTest
 ```
 
 ## Build the packages
@@ -130,6 +158,28 @@ boundaries. It also explains what to review by hand.
 The Linux build makes `PoliticianStatTracker-x86_64.AppImage`. Make it executable with `chmod +x`. If
 it reports that FUSE is missing, run it with `--appimage-extract-and-run`. The Linux version has not
 been tested since the map was added.
+
+## Build the Android app
+
+Needs the [Android SDK](https://developer.android.com/studio), a Java 17 or 21 JDK and Python 3.13. Put
+the SDK's location in `android/local.properties`, for example `sdk.dir=C\:/Android/Sdk`, then:
+
+```powershell
+cd android
+.\gradlew.bat assembleDebug
+```
+
+This makes a test app at `android/app/build/outputs/apk/debug/app-debug.apk`. It installs beside the
+released app.
+
+To make a signed release on Windows, run this from the project folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File android\release.ps1
+```
+
+The first time, it makes a signing key in your user folder and asks you to choose a password. Back up
+both: every later version must be signed with the same key. Never add the key to the repository.
 
 ## About the data
 
@@ -167,7 +217,7 @@ been tested since the map was added.
   has ended. State legislators' photos are downloaded from the address in their record, usually the
   legislature's own site.
 - Photos of members of Congress are official portraits, downloaded when you first open a member and
-  kept on your computer. They come from
+  kept on your computer or phone. They come from
   [unitedstates/images](https://github.com/unitedstates/images) (public domain), then the House
   Clerk, then the [Biographical Directory](https://bioguide.congress.gov/).
 - Sources: [congress-legislators](https://github.com/unitedstates/congress-legislators) (CC0), the
@@ -191,3 +241,5 @@ legal limits, described in [About the data](#about-the-data).
 
 The interface uses Qt for Python (PySide6) under the LGPL v3. The packaged downloads include the
 licenses of the other libraries they contain; the LGPL and GPL texts are in `packaging/licenses`.
+The Android app uses Jetpack Compose (Apache 2.0) and Chaquopy (MIT) instead of Qt. Its
+licenses are listed under **Settings > Open-source licenses**.
