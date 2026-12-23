@@ -1,6 +1,9 @@
 """The Python side of the Android app. Its screens have their own tests, in android/."""
 
 import json
+import os
+import subprocess
+import sys
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -28,6 +31,17 @@ def app(tmp_path, serve):
     assert bridge.start(str(tmp_path)) is None
     sync_members(tmp_path / "tracker.db", serve())
     return tmp_path
+
+
+def test_needs_none_of_the_desktop_libraries():
+    script = ("import sys; sys.modules.update(dict.fromkeys(('keyring', 'PySide6')))\n"
+              "import bridge, politician_stat_tracker as p, pkgutil, importlib\n"
+              "for m in pkgutil.iter_modules(p.__path__):\n"
+              "    if m.name not in ('ui', '__main__'):\n"
+              "        importlib.import_module(f'politician_stat_tracker.{m.name}')\n")
+    done = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True,
+                          env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)})
+    assert done.returncode == 0, done.stderr
 
 
 def test_starts_empty_and_asks_for_a_download(tmp_path):

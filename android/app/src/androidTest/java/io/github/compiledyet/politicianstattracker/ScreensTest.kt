@@ -1,80 +1,18 @@
 package io.github.compiledyet.politicianstattracker
 
-import android.Manifest
-import android.os.Build
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
-import com.chaquo.python.PyObject
-import com.chaquo.python.Python
-import com.chaquo.python.android.AndroidPlatform
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The real screens and the real Python code, on made-up data (assets/seed.py). */
 @RunWith(AndroidJUnit4::class)
-class ScreensTest {
-    @get:Rule val screen = createEmptyComposeRule()
-    private lateinit var activity: ActivityScenario<MainActivity>
-    private val app get() =
-        InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App
-
-    @Before fun prepare() {
-        if (Build.VERSION.SDK_INT >= 33) InstrumentationRegistry.getInstrumentation().uiAutomation
-            .grantRuntimePermission(app.packageName, Manifest.permission.POST_NOTIFICATIONS)
-        synchronized(LOCK) {
-            if (!Python.isStarted()) Python.start(AndroidPlatform(app))
-            if (seed == null) {
-                Python.getInstance().getModule("bridge").callAttr("start", app.filesDir.path)
-                val source = InstrumentationRegistry.getInstrumentation().context.assets
-                    .open("seed.py").bufferedReader().readText()
-                val python = Python.getInstance()
-                seed = python.builtins.callAttr("dict").also {
-                    python.builtins.callAttr("exec", source, it)
-                }
-            }
-        }
-    }
-
-    @After fun close() {
-        app.downloads.jobs.value.filterValues { it.running }.keys.forEach(app.downloads::stop)
-        if (::activity.isInitialized) activity.close()
-        screen.waitUntil(WAIT) { app.downloads.jobs.value.values.none { it.running } }
-    }
-
-    private fun open(data: String = "fill") {
-        seed!!.callAttr("get", data)!!.call()
-        activity = ActivityScenario.launch(MainActivity::class.java)
-    }
-
-    private fun see(text: String) {
-        screen.waitUntil(WAIT) {
-            screen.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
-        }
-    }
-
-    private fun gone(text: String) =
-        assertTrue(text, screen.onAllNodesWithText(text, substring = true)
-            .fetchSemanticsNodes().isEmpty())
-
-    private fun tap(text: String) {
-        see(text)
-        screen.onNodeWithText(text).performClick()
-    }
-
+class ScreensTest : AppTest() {
     @Test fun search_ignores_accents_and_survives_turning_the_phone() {
         open()
         see("3 members")
@@ -160,11 +98,5 @@ class ScreensTest {
         see(BuildConfig.VERSION_NAME)
         tap("Congress")
         see("3 members")
-    }
-
-    private companion object {
-        const val WAIT = 15_000L
-        val LOCK = Any()
-        var seed: PyObject? = null
     }
 }

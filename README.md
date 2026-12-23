@@ -111,9 +111,16 @@ file.
 
 ## Android app
 
-The Android app is being built in stages, in the `android` folder. So far it has the member list with
-search and filters, the Overview tab and the Votes tab. The map, the other tabs, API keys and CSV
-export are still to come. It needs a 64-bit phone with Android 8 or newer.
+The Android app is being built in stages, in the `android` folder. So far it has:
+
+- the member list with search and filters, and members' Overview and Votes tabs
+- the map of states, counties and towns, with search, and an overview of each state official and mayor
+
+Bills, committees, donors, stock trades, API keys and CSV export are still to come. It needs a 64-bit
+phone with Android 8 or newer.
+
+On the map, tap a place to open it, pinch or use the buttons to zoom, and pull the panel up for the full
+list. The panel also lists every place, for use with a screen reader. The Back button goes up one level.
 
 Its screens are written for Android, and use the same Python code as the desktop app for data. The
 first download of Senate votes goes on when you leave the app, with a notification that can stop it.

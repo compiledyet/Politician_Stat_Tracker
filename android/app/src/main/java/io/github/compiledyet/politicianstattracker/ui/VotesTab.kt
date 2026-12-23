@@ -16,10 +16,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -36,7 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.compiledyet.politicianstattracker.App
-import io.github.compiledyet.politicianstattracker.Downloads
 import io.github.compiledyet.politicianstattracker.Status
 import io.github.compiledyet.politicianstattracker.Vote
 import io.github.compiledyet.politicianstattracker.VoteList
@@ -107,9 +104,11 @@ fun VotesTab(app: App, id: String, open: Boolean) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item(key = "status") {
-            Freshness(votes.status, job, { update(votes.status) }) {
-                app.downloads.stop(votes.status.job)
-            }
+            Freshness(votes.status, job, { update(votes.status) },
+                { app.downloads.stop(votes.status.job) })
+            if (job?.running == true && votes.status.long) Muted(
+                "The first download of Senate votes takes 15 minutes or more, newest first. " +
+                    "You can leave the app while it runs.", Modifier.padding(top = 8.dp))
         }
         item(key = "summary") {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -135,39 +134,6 @@ fun VotesTab(app: App, id: String, open: Boolean) {
             passageOnly) { passageOnly = it }
         Choice("How they voted", ANSWERS, answer) { answer = it }
         Choice("Sort by", ORDERS, order) { order = it }
-    }
-}
-
-private val COUNTS = Regex("""(\d+) of (\d+)""")
-
-/** When the data is from, what is being downloaded, and what went wrong. */
-@Composable
-private fun Freshness(
-    status: Status, job: Downloads.Job?, onUpdate: () -> Unit, onStop: () -> Unit,
-) {
-    val running = job?.running == true
-    Column(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Muted(listOfNotNull(
-                status.asOf?.let { "As of $it." },
-                when {
-                    running -> "${job.text}…"
-                    job?.problem != null -> job.problem
-                    status.asOf == null -> "Not downloaded yet."
-                    else -> null
-                },
-            ).joinToString(" "), Modifier.weight(1f))
-            if (running) TextButton(onStop, enabled = !job.stopping) { Text("Stop") }
-            else TextButton(onUpdate) { Text("Update") }
-        }
-        if (running) {
-            val counts = COUNTS.find(job.text)?.destructured?.toList()?.map(String::toFloat)
-            if (counts == null) LinearProgressIndicator(Modifier.fillMaxWidth())
-            else LinearProgressIndicator({ counts[0] / counts[1] }, Modifier.fillMaxWidth())
-        }
-        if (running && status.long) Muted(
-            "The first download of Senate votes takes 15 minutes or more, newest first. " +
-                "You can leave the app while it runs.", Modifier.padding(top = 8.dp))
     }
 }
 

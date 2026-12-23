@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import math
-
 from PySide6.QtCore import QPointF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen, QPolygonF, QTransform
 from PySide6.QtWidgets import QApplication, QGraphicsPathItem, QGraphicsScene, QGraphicsView
 
+from ..projection import country_projection, local_projection
 from ..shapes import unpack
 
 SIZE = 1000  # width of a map in scene units
@@ -17,44 +16,8 @@ BORDER, BACKDROP = QColor("#5b6675"), QColor("#1a1e25")
 MAX_ZOOM = 40
 ZOOM_STEP = 1.25
 
-# Alaska and Hawaii are drawn in the empty corner below California: the centre each is
-# projected around, its scale, and where that centre goes (in the main map's units).
-INSETS = {"AK": ((-154, 63), 0.35, (-0.31, 0.205)), "HI": ((-157.5, 20.6), 1.0, (-0.165, 0.225))}
-
-
-def projection(centre: tuple[float, float], south: float, north: float):
-    """Albers equal-area conic, the usual projection for maps of the U.S."""
-    south, north = math.radians(south), math.radians(north)
-    middle, lat0 = centre[0], math.radians(centre[1])
-    n = (math.sin(south) + math.sin(north)) / 2
-    if abs(n) < 0.01:  # at the equator the cone becomes a cylinder
-        n = 0.01
-    c = math.cos(south) ** 2 + 2 * n * math.sin(south)
-
-    def radius(lat: float) -> float:
-        return math.sqrt(max(c - 2 * n * math.sin(lat), 0)) / n
-
-    start = radius(lat0)
-
-    def project(lon: float, lat: float) -> tuple[float, float]:
-        angle = n * math.radians((lon - middle + 180) % 360 - 180)
-        r = radius(math.radians(lat))
-        return r * math.sin(angle), r * math.cos(angle) - start
-
-    return project
-
-
 def country_path(code: str, outline: list) -> QPainterPath:
-    if code in INSETS:
-        centre, scale, (left, top) = INSETS[code]
-        project = projection(centre, centre[1] - 5, centre[1] + 5)
-
-        def place(lon, lat):
-            x, y = project(lon, lat)
-            return left + x * scale, top + y * scale
-    else:
-        place = projection((-96, 37.5), 29.5, 45.5)
-    return to_path(outline, place)
+    return to_path(outline, country_projection(code))
 
 
 def to_path(outline: list, place) -> QPainterPath:
@@ -67,18 +30,9 @@ def to_path(outline: list, place) -> QPainterPath:
 
 
 def local_paths(outlines: dict[str, list]) -> dict[str, QPainterPath]:
-    """Paths for one state's or county's areas, projected around their own middle."""
-    points = [p for outline in outlines.values() for ring in unpack(outline) for p in ring]
-    if not points:
-        return {}
-    lons = [lon for lon, _ in points]
-    if max(lons) - min(lons) > 180:  # Alaska's islands continue past the 180th meridian
-        lons = [lon - 360 if lon > 0 else lon for lon in lons]
-    lats = [lat for _, lat in points]
-    south, north = min(lats), max(lats)
-    centre = ((min(lons) + max(lons)) / 2, (south + north) / 2)
-    place = projection(centre, south, north)
-    return {code: to_path(outline, place) for code, outline in outlines.items()}
+    """Paths for one state's or county's areas."""
+    place = local_projection(list(outlines.values()))
+    return {code: to_path(outline, place) for code, outline in outlines.items()} if place else {}
 
 
 class Area(QGraphicsPathItem):

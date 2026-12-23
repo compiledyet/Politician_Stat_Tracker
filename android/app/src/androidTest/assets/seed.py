@@ -5,7 +5,7 @@ import time
 from datetime import datetime, timezone
 
 import bridge
-from politician_stat_tracker import photos, sync, votes
+from politician_stat_tracker import mapdata, officials, photos, sync, votes
 from politician_stat_tracker.net import SyncError
 from politician_stat_tracker.votes import Vote
 
@@ -24,6 +24,24 @@ PEOPLE = [
 FORMER = person("D000004", "Di", "Dunn", "Democrat", type="rep", state="TX", district=9)
 
 
+HOUSTON = "4835000"
+
+
+def official(number, name, group, kind, end="2099-01-01", **role):
+    return {"id": f"{number:08d}-0000-0000-0000-000000000000", "group": group, "name": name,
+            "party": "Democratic", "born": "", "image": "", "email": "office@example.com",
+            "roles": [{"type": kind, "district": "", "start": "2023-01-01", "end": end,
+                       "place": "", **role}],
+            "offices": [], "links": [], "sources": []}
+
+
+TEXAS = [
+    official(1, "Gil Governor", "executive", "governor"),
+    official(2, "Sal Senator", "legislature", "upper", district="15"),
+    official(3, "May Mayor", "municipalities", "mayor", end="2025-06-30", place="houston"),
+]
+
+
 def vote(number, kind, question, title="A bill to do a thing"):
     return Vote(f"H2026-{number}", "House", 2026, number, f"2026-03-{number:02d}", f"H.R. {number}",
                 question, title, "Passed", kind, "https://clerk.house.gov/Votes/20261")
@@ -34,7 +52,8 @@ def fill():
     committees = [("HSAG", "Agriculture", None, None)]
     with bridge._store() as store:
         store.db.executescript(
-            "DELETE FROM vote_casts; DELETE FROM votes; DELETE FROM members; DELETE FROM meta;")
+            "DELETE FROM vote_casts; DELETE FROM votes; DELETE FROM members; DELETE FROM meta;"
+            "DELETE FROM cache;")
         store.replace_members(PEOPLE + [FORMER], committees, [], now)
         store.replace_members(PEOPLE, committees, [("HSAG", "B000002", None)], now)
         store.save_votes([
@@ -42,15 +61,23 @@ def fill():
             (vote(2, "other", "On Agreeing to the Amendment"), {"A000001": "No"}),
             (vote(3, "passage", "On Passage"), {"A000001": "Not Voting"})])
         store.set_meta("votes_synced_at:House", now.isoformat())
+        store.put_cache("people:TX", {"people": TEXAS, "committees": {}})
+        store.put_cache(officials.SYNCED, None)
+        store.put_cache(mapdata._cache_key("TX"),
+                        {HOUSTON: mapdata.atlas().outlines["48201"]})  # as large as its county
 
 
 def empty():
     with bridge._store() as store:
-        store.db.executescript("DELETE FROM members; DELETE FROM meta;")
+        store.db.executescript("DELETE FROM members; DELETE FROM meta; DELETE FROM cache;")
 
 
 def offline(*_args):
     raise SyncError("Could not reach the member data source.")
+
+
+def map_offline(*_args):
+    raise SyncError("Could not reach the map source.")
 
 
 def slow_votes(_path, _member, report):
@@ -62,3 +89,5 @@ def slow_votes(_path, _member, report):
 sync.sync_members = offline
 votes.sync_member_votes = slow_votes
 photos.fetch_photo = lambda *_args: None
+officials.sync_people = map_offline
+mapdata.sync_outlines = map_offline

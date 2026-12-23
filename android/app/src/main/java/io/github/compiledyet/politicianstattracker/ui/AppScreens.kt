@@ -1,6 +1,10 @@
 package io.github.compiledyet.politicianstattracker.ui
 
+import android.net.Uri
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -14,26 +18,32 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navigation
 import io.github.compiledyet.politicianstattracker.App
 import io.github.compiledyet.politicianstattracker.R
 
+// Each tab has its own stack of screens, so its routes start with its name.
 private const val CONGRESS = "congress"
+private const val MAP = "map"
 private const val SETTINGS = "settings"
 
 @Composable
 fun AppScreens(app: App) {
     val navigation = rememberNavController()
     val members: MembersModel = viewModel { MembersModel(app) }
+    val map: MapModel = viewModel { MapModel(app, createSavedStateHandle()) }
     Scaffold(
         bottomBar = { BottomBar(navigation) },
         // Each screen leaves room for the status bar itself.
@@ -41,44 +51,63 @@ fun AppScreens(app: App) {
     ) { padding ->
         NavHost(navigation, CONGRESS,
             Modifier.padding(padding).consumeWindowInsets(padding)) {
-            composable(CONGRESS) {
-                CongressScreen(members) { navigation.navigate("member/$it") { launchSingleTop = true } }
+            navigation("$CONGRESS/list", CONGRESS) {
+                composable("$CONGRESS/list") {
+                    CongressScreen(members) { navigation.push("$CONGRESS/member/$it") }
+                }
+                memberScreen(app, CONGRESS, navigation)
             }
-            composable("member/{id}") { entry ->
-                MemberScreen(app, entry.arguments?.getString("id").orEmpty()) {
-                    navigation.popBackStack()
+            navigation("$MAP/place", MAP) {
+                composable("$MAP/place") {
+                    MapScreen(map) { place, official ->
+                        navigation.push(
+                            if (official.member) "$MAP/member/${official.id}"
+                            else "$MAP/official/$place/${Uri.encode(official.id)}")
+                    }
+                }
+                memberScreen(app, MAP, navigation)
+                composable("$MAP/official/{place}/{id}") { entry ->
+                    OfficialScreen(app, entry.arguments?.getString("place").orEmpty(),
+                        entry.arguments?.getString("id").orEmpty()) { navigation.popBackStack() }
                 }
             }
-            composable(SETTINGS) { SettingsScreen() }
+            navigation("$SETTINGS/all", SETTINGS) {
+                composable("$SETTINGS/all") { SettingsScreen() }
+            }
         }
     }
 }
 
+private fun NavGraphBuilder.memberScreen(app: App, tab: String, navigation: NavController) =
+    composable("$tab/member/{id}") { entry ->
+        MemberScreen(app, entry.arguments?.getString("id").orEmpty()) { navigation.popBackStack() }
+    }
+
 @Composable
 private fun BottomBar(navigation: NavController) {
     val entry by navigation.currentBackStackEntryAsState()
-    val route = entry?.destination?.route
+    val route = entry?.destination?.route.orEmpty()
+
+    @Composable
+    fun RowScope.item(tab: String, root: String, name: String, icon: Painter) {
+        val here = route.startsWith("$tab/")
+        NavigationBarItem(
+            here,
+            // A second tap goes back to the tab's first screen.
+            { if (here) navigation.popBackStack(root, inclusive = false) else navigation.open(tab) },
+            { Icon(icon, null) }, label = { Text(name) },
+        )
+    }
     NavigationBar {
-        NavigationBarItem(
-            selected = route != null && route != SETTINGS,
-            onClick = {
-                // A second tap goes back to the list.
-                if (route == SETTINGS) navigation.open(CONGRESS)
-                else navigation.popBackStack(CONGRESS, inclusive = false)
-            },
-            icon = { Icon(painterResource(R.drawable.ic_congress), null) },
-            label = { Text("Congress") },
-        )
-        NavigationBarItem(
-            selected = route == SETTINGS,
-            onClick = { navigation.open(SETTINGS) },
-            icon = { Icon(Icons.Filled.Settings, null) },
-            label = { Text("Settings") },
-        )
+        item(CONGRESS, "$CONGRESS/list", "Congress", painterResource(R.drawable.ic_congress))
+        item(MAP, "$MAP/place", "Map", painterResource(R.drawable.ic_map))
+        item(SETTINGS, "$SETTINGS/all", "Settings", rememberVectorPainter(Icons.Filled.Settings))
     }
 }
 
-private fun NavController.open(route: String) = navigate(route) {
+private fun NavController.push(route: String) = navigate(route) { launchSingleTop = true }
+
+private fun NavController.open(tab: String) = navigate(tab) {
     popUpTo(graph.findStartDestination().id) { saveState = true }
     launchSingleTop = true
     restoreState = true

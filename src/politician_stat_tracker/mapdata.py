@@ -17,10 +17,14 @@ from .member import STATES
 from .net import MissingError, SyncError, get, http_client
 from .shapes import pack, read_shapefile
 from .store import Store
+from .text import fold
 
 PLACE_CODE = 7  # digits in the code of a city, town or village; townships have 10
 YEAR = 2025  # of the Census boundary files, here and in data/map.json.gz
 BOUNDARIES = "https://www2.census.gov/geo/tiger/GENZ{year}/shp/cb_{year}_{state}_{layer}_500k.zip"
+
+MAX_MATCHES = 300  # shown for one search
+RANK = {"state": 0, "county": 1, "town": 2}
 
 # States that elected their U.S. House members in November 2026 from lines newer than the
 # shipped ones. Those members take office on this day. Review both with every new YEAR.
@@ -87,6 +91,40 @@ class Atlas:
         if place is None:
             return [self.places[code] for code in STATES]
         return self._inside.get(place.id, [])
+
+    def where(self, place: Place) -> str:
+        """What a place lies in."""
+        if place.level == "state":
+            return "United States"
+        if place.level == "county":
+            return STATES[place.state]
+        names = [self.places[c].name for c in place.counties]
+        return f"{names[0]}{f' +{len(names) - 1}' if len(names) > 1 else ''}, {place.state}"
+
+    def county_of(self, town: Place, last: Place | None) -> Place:
+        """The county to show a town in: the one it was opened from, if it is there."""
+        return last if last and last.id in town.counties else self.places[town.counties[0]]
+
+    def search(self, text: str) -> list[Place]:
+        """Places matching every word, best first."""
+        words = fold(text).split()
+        if not words:
+            return []
+        text = " ".join(words) + " "
+
+        def score(match: tuple[Place, str, str]) -> tuple:
+            place, name, _ = match
+            # "houston tx" names Houston exactly, and Houston County only in part.
+            return not text.startswith(f"{name} "), not name.startswith(words[0]), \
+                RANK[place.level], len(name)
+
+        found = [entry for entry in self._searchable if all(word in entry[2] for word in words)]
+        return [place for place, _, _ in sorted(found, key=score)[:MAX_MATCHES]]
+
+    @cached_property
+    def _searchable(self) -> list[tuple[Place, str, str]]:
+        return [(p, fold(p.name), fold(f"{p.name} {STATES[p.state]} {p.state}"))
+                for p in self.places.values()]
 
     @cached_property
     def districts(self) -> dict[str, tuple[set[str], set[str]]]:

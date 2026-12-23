@@ -6,15 +6,16 @@ including "not found", is kept for 30 days.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
 
 from .keys import CIVICGRID
 from .mapdata import Place, atlas, plain
+from .member import Member
 from .net import SyncError, get, http_client
-from .officials import Official
+from .officials import Listing, Official, gaps, officials_for
 from .store import Store
 
 URL = "https://api.civicgrid.org/cities"
@@ -77,6 +78,21 @@ def _slim(city: dict) -> dict | None:
         "verified": (city.get("leader_last_verified_at") or "")[:10],
         "url": city.get("verification_source_url") or city.get("official_leader_page") or SITE,
     }
+
+
+def everyone_for(store: Store, members: list[Member], place: Place, today: date) -> Listing:
+    """Everyone who represents a place, from every source, and what to say about gaps."""
+    listing = officials_for(store, members, place, today)
+    officials, known = listing.officials, listing.mayor_known
+    if place.level == "town" and not known:
+        if leader := leader_of(store, place):
+            # Checked more recently than the record of a term that is over.
+            officials = [o for o in officials if o.level != "Local"] + [leader]
+            known = True
+    ended = ["⚠ The listed term has ended, so this may be out of date."] \
+        if any(o.ended for o in officials) else []
+    notes = [n for n in (*listing.notes, *ended, gaps(place, known)) if n]
+    return Listing(officials, notes, known)
 
 
 def leader_of(store: Store, place: Place) -> Official | None:

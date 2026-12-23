@@ -11,12 +11,14 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from enum import Enum
+from typing import TYPE_CHECKING
 
 import httpx
-import keyring.backend
-import keyring.errors
 
 from .net import http_client
+
+if TYPE_CHECKING:
+    import keyring.backend
 
 VAULT_NAME = "PoliticianStatTracker"
 ENTRY = "api-key"
@@ -102,6 +104,8 @@ class TestResult(Enum):
 
 
 def find_vault() -> keyring.backend.KeyringBackend | None:
+    import keyring.backend  # here, because the Android app has its own store and no keyring
+
     trusted = [
         b for b in keyring.backend.get_all_keyring() if type(b).__module__ in TRUSTED_BACKENDS
     ]

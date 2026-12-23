@@ -11,10 +11,18 @@ import sqlite3
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from politician_stat_tracker import photos, sync, votes
+from politician_stat_tracker import mapdata, official_facts, officials, photos, sync, votes
+from politician_stat_tracker.civicgrid import everyone_for
+from politician_stat_tracker.mapdata import PLACE_CODE, Place, atlas, town_outlines
 from politician_stat_tracker.member import STATES, Member, describe, seat_label
 from politician_stat_tracker.net import SyncError
+from politician_stat_tracker.officials import Official
+from politician_stat_tracker.projection import country_projection, local_projection
+from politician_stat_tracker.shapes import unpack
 from politician_stat_tracker.store import Store, is_stale
+
+MAP_SIZE = 100_000  # length of a map's longer side, in the whole numbers sent to the screen
+COUNTRY = "US"
 
 _folder: Path | None = None
 
@@ -93,9 +101,13 @@ def member(bioguide: str) -> str | None:
 def photo(bioguide: str) -> str:
     """{"path": ...} with the photo's file, or {"problem": ...} with why there is none."""
     folder = _folder / "photos"
-    path = photos.photo_path(folder, bioguide)
+    return _photo(photos.photo_path(folder, bioguide),
+                  lambda: photos.fetch_photo(folder, bioguide))
+
+
+def _photo(path: Path, fetch) -> str:
     try:
-        found = path if path.exists() else photos.fetch_photo(folder, bioguide)
+        found = path if path.exists() else fetch()
     except (SyncError, OSError):
         return json.dumps({"problem": "Photo not available right now"})
     return json.dumps({"path": str(found)} if found else {"problem": "No photo available"})
@@ -138,7 +150,161 @@ def _answer(choice: str) -> str:
             votes.NOT_VOTING: "absent"}.get(first, "other")
 
 
+# Map
+
+def place(place_id: str, last_county: str) -> str | None:
+    """A place, or with "" the whole country: what is in it and who represents it.
+
+    `last_county` is the county shown before, as a town can lie in several.
+    """
+    places = atlas()
+    here = places.places.get(place_id)
+    if place_id and here is None:
+        return None
+    county = None
+    if here and here.level == "town":
+        county = places.county_of(here, places.places.get(last_county))
+    elif here and here.level == "county":
+        county = here
+    with _store() as store:
+        found = everyone_for(store, store.members(), here, date.today()) if here else None
+        synced = officials.people_synced_at(store)
+        drawn = county is None or town_outlines(store, here.state) is not None
+    trail = [here and places.places[here.state], county, here if here is not county else None]
+    inside = places.inside(county or here)
+    note = ""
+    if not drawn:
+        note = "The map shows the towns once their outlines are downloaded."
+    elif county and not inside:
+        note = "No towns with their own government are listed in this county."
+    return json.dumps({
+        "id": place_id, "name": here.full_name if here else "United States",
+        "level": here.level if here else "country", "county": county.id if county else "",
+        "trail": [{"id": "", "name": "United States"}] + [
+            {"id": step.id, "name": step.name}
+            for n, step in enumerate(trail) if step and step not in trail[:n]],
+        "insideKind": "Towns" if county else "Counties" if here else "States",
+        "inside": [{"id": p.id, "name": p.name, "detail": p.kind} for p in inside],
+        "drawing": f"{county.id}:{'towns' if drawn else 'empty'}" if county
+        else here.state if here else COUNTRY,
+        "note": note,
+        "outlines": None if drawn else f"outlines:{here.state}",
+        "officials": [
+            {"id": o.id, "name": o.name, "office": o.office, "district": o.district,
+             "party": o.party, "level": o.level, "ended": bool(o.ended),
+             "member": o.member is not None}
+            for o in sorted(found.officials, key=official_facts.listed_order)
+        ] if found else [],
+        "notes": found.notes if found else [],
+        "status": {"asOf": _as_of(synced), "stale": is_stale(synced, _now()), "job": "people"},
+    })
+
+
+def search_places(text: str) -> str:
+    places = atlas()
+    return json.dumps([
+        {"id": p.id, "name": p.name, "detail": f"{p.kind}  ·  {places.where(p)}"}
+        for p in places.search(text)])
+
+
+def drawing(name: str) -> str:
+    """The outlines of the map that `place` named, projected and scaled to MAP_SIZE.
+
+    Each ring is one flat list: x, y, x, y...
+    """
+    places = atlas()
+    code, _, towns = name.partition(":")
+    backdrop, above = None, set()
+    if code == COUNTRY:
+        shown = {c: places.outlines[c] for c in places.outlines if c in STATES and c != "PR"}
+        flat = {c: _project(outline, country_projection(c)) for c, outline in shown.items()}
+        above = {"DC"}
+    else:
+        here = places.places[code]
+        if here.level == "county":
+            with _store() as store:
+                outlines = (town_outlines(store, here.state) or {}) if towns == "towns" else {}
+            shown = {p.id: outlines[p.id] for p in places.inside(here) if p.id in outlines}
+            backdrop = places.outlines[here.id]
+            # Villages lie inside townships and must stay on top.
+            above = {c for c in shown if len(c) == PLACE_CODE}
+        else:
+            shown = {p.id: places.outlines[p.id] for p in places.inside(here)}
+        project = local_projection([*shown.values(), *([backdrop] if backdrop else [])])
+        flat = {c: _project(outline, project) for c, outline in shown.items()}
+        backdrop = _project(backdrop, project) if backdrop else None
+    frame = [point for rings in ([backdrop] if backdrop else flat.values())
+             for ring in rings for point in ring]
+    left, top = min(x for x, _ in frame), min(y for _, y in frame)
+    width, height = max(x for x, _ in frame) - left, max(y for _, y in frame) - top
+    scale = MAP_SIZE / (max(width, height) or 1)
+
+    def scaled(rings):
+        return [[round(value) for x, y in ring
+                 for value in ((x - left) * scale, (y - top) * scale)] for ring in rings]
+
+    return json.dumps({
+        "name": name, "width": round(width * scale), "height": round(height * scale),
+        "backdrop": scaled(backdrop) if backdrop else [],
+        "areas": [{"id": c, "name": places.places[c].name, "rings": scaled(rings)}
+                  for c, rings in sorted(flat.items(), key=lambda item: item[0] in above)],
+    })
+
+
+def _project(outline: list, project) -> list[list[tuple[float, float]]]:
+    return [[project(lon, lat) for lon, lat in ring] for ring in unpack(outline)]
+
+
+def _official(place_id: str, official_id: str) -> tuple[Place, Official] | None:
+    here = atlas().places.get(place_id)
+    if here is None:
+        return None
+    with _store() as store:
+        found = everyone_for(store, [], here, date.today()).officials
+    return next(((here, o) for o in found if o.id == official_id), None)
+
+
+def official(place_id: str, official_id: str) -> str | None:
+    """The profile of a state or local official. Members of Congress have their own."""
+    found = _official(place_id, official_id)
+    if found is None:
+        return None
+    here, person = found
+    return json.dumps({
+        "id": person.id, "name": person.name,
+        "headline": official_facts.headline(person, here.state),
+        "facts": [{"label": label, "value": value} for label, value
+                  in official_facts.describe(person, here.state, date.today())],
+        "note": official_facts.LEGISLATOR_NOTE if person.is_legislator
+        else official_facts.OTHER_NOTE,
+        "url": person.url if person.url.startswith(("https://", "http://")) else "",
+    })
+
+
+def official_photo(place_id: str, official_id: str) -> str:
+    found = _official(place_id, official_id)
+    image = found[1].person.get("image") if found else ""
+    if not image:
+        return json.dumps({"problem": "No photo available"})
+    folder = _folder / "photos"
+    return _photo(photos.official_photo_path(folder, official_id),
+                  lambda: photos.fetch_official_photo(folder, official_id, image))
+
+
 # Downloads
+
+def update_people(progress) -> str | None:
+    return _download(
+        progress, lambda report: officials.sync_people(_folder / "tracker.db", report))
+
+
+def update_outlines(state: str, progress) -> str | None:
+    def job(report):
+        report(f"Downloading town outlines of {STATES[state]}")
+        mapdata.sync_outlines(_folder / "tracker.db", state)
+
+    return _download(progress, job)
+
 
 def update_members(progress) -> str | None:
     return _download(progress, lambda report: sync.sync_members(_folder / "tracker.db"))

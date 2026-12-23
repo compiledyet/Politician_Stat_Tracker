@@ -28,13 +28,16 @@ fun SettingsScreen() {
         Muted("The app does not check for updates. New versions are on the releases page.")
         LinkButton("Open the releases page", "$PROJECT/releases")
         Section("About")
-        Text("Public data about members of the U.S. Congress. Not affiliated with any government " +
+        Text("Public data about members of the U.S. Congress, state officials and mayors. Not affiliated with any government " +
             "body, party or campaign.")
         Text("The data comes from third parties and can be late, incomplete or wrong. Check the " +
             "original source before relying on it.")
         Text("Sources: the congress-legislators project (public domain, CC0), the House Clerk and " +
-            "the U.S. Senate. Photos are official portraits from the unitedstates/images project " +
-            "(public domain), the House Clerk and the Biographical Directory.")
+            "the U.S. Senate. State officials and mayors are from Open States (public domain). Maps " +
+            "are from the U.S. Census Bureau.")
+        Text("Photos of members are official portraits from the unitedstates/images project (public " +
+            "domain), the House Clerk and the Biographical Directory. Photos of state officials come " +
+            "from the address in their Open States record.")
         LinkButton("Open the project page", PROJECT)
     }
 }

@@ -1,17 +1,27 @@
 package io.github.compiledyet.politicianstattracker.ui
 
 import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.widget.Toast
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
@@ -23,6 +33,7 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -39,12 +50,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import android.content.Intent
-import android.widget.Toast
+import io.github.compiledyet.politicianstattracker.Downloads
 import io.github.compiledyet.politicianstattracker.R
+import io.github.compiledyet.politicianstattracker.Status
 
 @Composable
 fun Muted(text: String, modifier: Modifier = Modifier) = Text(
@@ -134,3 +147,59 @@ fun LinkButton(text: String, url: String, modifier: Modifier = Modifier) {
 @Composable
 fun Centered(modifier: Modifier = Modifier, content: @Composable () -> Unit) =
     Box(modifier.fillMaxSize(), Alignment.Center) { content() }
+
+private val COUNTS = Regex("""(\d+) of (\d+)""")
+
+/** When the data is from, what is being downloaded, and what went wrong. */
+@Composable
+fun Freshness(
+    status: Status, job: Downloads.Job?, onUpdate: () -> Unit,
+    onStop: (() -> Unit)? = null,
+) {
+    val running = job?.running == true
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Muted(listOfNotNull(
+                status.asOf?.let { "As of $it." },
+                when {
+                    running -> "${job.text}…"
+                    job?.problem != null -> job.problem
+                    status.asOf == null -> "Not downloaded yet."
+                    else -> null
+                },
+            ).joinToString(" "), Modifier.weight(1f))
+            when {
+                !running -> TextButton(onUpdate) { Text("Update") }
+                onStop != null -> TextButton(onStop, enabled = !job.stopping) { Text("Stop") }
+            }
+        }
+        if (running) {
+            val counts = COUNTS.find(job.text)?.destructured?.toList()?.map(String::toFloat)
+            if (counts == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+            else LinearProgressIndicator({ counts[0] / counts[1] }, Modifier.fillMaxWidth())
+        }
+    }
+}
+
+@Composable
+fun SearchField(
+    text: String, hint: String, onChange: (String) -> Unit, modifier: Modifier = Modifier,
+    onSearch: KeyboardActions,
+) = Box(modifier) {
+    // Android 8 focuses the first thing on a new screen. Without this, the keyboard would open.
+    Spacer(Modifier.size(1.dp).focusable())
+    OutlinedTextField(
+        text, onChange, Modifier.fillMaxWidth(),
+        singleLine = true,
+        placeholder = { Text(hint, maxLines = 1) },
+        leadingIcon = { Icon(Icons.Filled.Search, null) },
+        trailingIcon = {
+            if (text.isNotEmpty()) IconButton({ onChange("") }) {
+                Icon(Icons.Filled.Clear, "Clear search")
+            }
+        },
+        keyboardOptions = KeyboardOptions(
+            KeyboardCapitalization.Words, autoCorrectEnabled = false, imeAction = ImeAction.Search),
+        keyboardActions = onSearch,
+    )
+}

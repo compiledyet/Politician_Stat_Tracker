@@ -12,12 +12,13 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from ..civicgrid import leader_of, lookup_due, sync_leader
+from ..civicgrid import everyone_for, lookup_due, sync_leader
 from ..keys import CIVICGRID, KeyRing
 from ..mapdata import PLACE_CODE, Place, atlas, sync_outlines, town_outlines
 from ..member import STATES, Member
 from ..net import SyncError
-from ..officials import LEVELS, Official, gaps, officials_for, people_synced_at, sync_people
+from ..official_facts import district_order, listed_order
+from ..officials import Official, officials_for, people_synced_at, sync_people
 from ..store import Store, is_stale
 from ..text import fold
 from .map_view import MapView, country_path, local_paths
@@ -26,8 +27,6 @@ from .table import Column, RecordTable, export_csv
 from .task import Task
 
 BUTTON_STATES = ("DC", "PR", "GU", "VI", "AS", "MP")
-MAX_MATCHES = 300
-RANK = {"state": 0, "county": 1, "town": 2}
 
 
 class PlaceTable(RecordTable):
@@ -39,20 +38,11 @@ class PlaceTable(RecordTable):
         super().__init__([
             Column("Place", lambda p: p.name, lambda p: fold(p.name), stretch=True),
             Column("Type", lambda p: p.kind, width=150),
-            Column("In", self._parent, width=170),
+            Column("In", lambda p: atlas().where(p), width=170),
         ])
         self.setAccessibleName("Places")
         self._changed = 0.0
         self.clicked.connect(self._mouse)
-
-    @staticmethod
-    def _parent(place: Place) -> str:
-        if place.level == "state":
-            return "United States"
-        if place.level == "county":
-            return STATES[place.state]
-        names = [atlas().places[c].name for c in place.counties]
-        return f"{names[0]}{f' +{len(names) - 1}' if len(names) > 1 else ''}, {place.state}"
 
     def show_places(self, places: list[Place]) -> None:
         self._changed = time.monotonic()
@@ -188,11 +178,11 @@ class MapPage(QWidget):
         self.title.setObjectName("title")
         self.title.setWordWrap(True)
         self.table = RecordTable([
-            Column("Level", lambda o: o.level, self._listed_order, 75),
+            Column("Level", lambda o: o.level, listed_order, 75),
             Column("Name", self._name, lambda o: fold(o.name), stretch=True),
             Column("Office", lambda o: o.office,
-                   lambda o: (o.office, self._district_order(o)), 170),
-            Column("District", lambda o: o.district, self._district_order, 95),
+                   lambda o: (o.office, district_order(o)), 170),
+            Column("District", lambda o: o.district, district_order, 95),
             Column("Party", lambda o: o.party, width=95),
         ])
         self.table.setAccessibleName("Officials")
@@ -251,25 +241,12 @@ class MapPage(QWidget):
     def _name(official: Official) -> str:
         return f"⚠ {official.name}" if official.ended else official.name
 
-    @staticmethod
-    def _district_order(official: Official) -> tuple:
-        digits = "".join(c for c in official.district if c.isdigit())
-        return int(digits or 0), official.district
-
-    def _listed_order(self, official: Official) -> tuple:
-        return (LEVELS.index(official.level), official.order,
-                self._district_order(official), fold(official.name))
-
     # Navigation
 
     def go_to(self, place: Place | None) -> None:
         """Open a place, or the whole country."""
         if place and place.level == "town":
-            here = self.place
-            if here and here.level == "county" and here.id in place.counties:
-                self.county = here
-            elif not (self.county and self.county.id in place.counties):
-                self.county = self.atlas.places[place.counties[0]]
+            self.county = self.atlas.county_of(place, self.county)
         else:
             self.county = place if place and place.level == "county" else None
         self.place = place
@@ -354,19 +331,8 @@ class MapPage(QWidget):
             {code for code in towns if len(code) == PLACE_CODE})
 
     def _fill_places(self) -> None:
-        words = fold(self.search.text()).split()
-        if words:
-            text = " ".join(words) + " "
-
-            def score(place):
-                name = fold(place.name)
-                # "houston tx" names Houston exactly, and Houston County only in part.
-                return not text.startswith(f"{name} "), not name.startswith(words[0]), \
-                    RANK[place.level], len(name)
-
-            found = [p for p in self.atlas.places.values()
-                     if all(word in self._search_text(p) for word in words)]
-            self._matches = sorted(found, key=score)[:MAX_MATCHES]
+        if self.search.text().strip():
+            self._matches = self.atlas.search(self.search.text())
             self.places.show_places(self._matches)
             if self._matches:
                 self.places.selectRow(self.places.records.records.index(self._matches[0]))
@@ -375,10 +341,6 @@ class MapPage(QWidget):
             self.places.show_places(self.atlas.inside(self.county or self.place))
             if self.place in self.places.records.records:
                 self.places.selectRow(self.places.records.records.index(self.place))
-
-    @staticmethod
-    def _search_text(place: Place) -> str:
-        return fold(f"{place.name} {STATES[place.state]} {place.state}")
 
     def _open_first_match(self) -> None:
         if self._matches:
@@ -394,21 +356,13 @@ class MapPage(QWidget):
         self._show_status()
         if not self.place:
             return
-        listing = officials_for(self.store, self.members, self.place, date.today())
+        listing = everyone_for(self.store, self.members, self.place, date.today())
         officials, known = listing.officials, listing.mayor_known
-        if self.place.level == "town" and not known:
-            if leader := leader_of(self.store, self.place):
-                # Checked more recently than the record of a term that is over.
-                officials = [o for o in officials if o.level != "Local"] + [leader]
-                known = True
         self.title.setText(self.place.full_name)
         self.table.show_records(officials)
         self.count.setText(f"{len(officials)} official{'' if len(officials) == 1 else 's'}")
-        ended = ["⚠ The listed term has ended, so this may be out of date."] \
-            if any(o.ended for o in officials) else []
         note = [self._errors["leader"]] if "leader" in self._errors else []
-        self.notes.setText("\n".join(
-            n for n in (*listing.notes, *ended, gaps(self.place, known), *note) if n))
+        self.notes.setText("\n".join([*listing.notes, *note]))
         self.key_button.setVisible(self.place.level == "town" and not known
                                    and self.keys.get(CIVICGRID.slot) is None)
 

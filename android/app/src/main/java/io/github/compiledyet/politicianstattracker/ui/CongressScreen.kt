@@ -11,18 +11,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -35,8 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -76,20 +68,8 @@ private fun SearchBar(model: MembersModel, onFilter: () -> Unit) {
     val focus = LocalFocusManager.current
     Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        OutlinedTextField(
-            model.query, { model.query = it }, Modifier.weight(1f),
-            singleLine = true,
-            placeholder = { Text("Name, state or seat", maxLines = 1) },
-            leadingIcon = { Icon(Icons.Filled.Search, null) },
-            trailingIcon = {
-                if (model.query.isNotEmpty()) IconButton({ model.query = "" }) {
-                    Icon(Icons.Filled.Clear, "Clear search")
-                }
-            },
-            keyboardOptions = KeyboardOptions(
-                KeyboardCapitalization.Words, autoCorrectEnabled = false, imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions { focus.clearFocus() },
-        )
+        SearchField(model.query, "Name, state or seat", { model.query = it }, Modifier.weight(1f),
+            KeyboardActions { focus.clearFocus() })
         FilterButton(model.filter.active, onFilter)
     }
 }
