@@ -1,28 +1,17 @@
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel
 
-from ..member import NON_VOTING, Member
-from ..votes import FIRST_YEAR, NOT_VOTING, PRESENT, Vote, summarize, sync_votes
+from ..member import Member
+from ..votes import (
+    NOT_VOTING, PRESENT, Vote, describe_votes, sync_member_votes, vote_chambers, votes_synced_at,
+)
 from .section import SectionTab
 from .table import Column, LinkedTable
-
-START = date(FIRST_YEAR, 1, 3)
-
-
-def summary_text(votes: list[tuple[Vote, str]]) -> str:
-    s = summarize(votes)
-    if not s.total:
-        return "No recorded votes."
-    return (
-        f"{s.total:,} roll-call votes: Present (abstained) {s.present} ({s.present / s.total:.1%})"
-        f"  ·  Not voting {s.not_voting} ({s.not_voting / s.total:.1%})"
-    )
-
 
 class VotesTab(SectionTab):
     def __init__(self, store, keys, db_path: Path):
@@ -67,30 +56,18 @@ class VotesTab(SectionTab):
         self.body.addWidget(self.table, 1)
 
     def job_name(self, member: Member) -> str:
-        return "+".join(member.chambers_since(START))
+        return "+".join(vote_chambers(member))
 
     def synced_at(self, member: Member) -> datetime | None:
-        times = [self.store.votes_synced_at(c) for c in member.chambers_since(START)]
-        return min(times) if times and all(times) else None
+        return votes_synced_at(self.store, member)
 
     def job(self, member, key, force):
-        chambers = member.chambers_since(START)
-
-        def run(report):
-            for chamber in chambers:
-                sync_votes(self.db_path, chamber, report)
-
-        return run
+        return lambda report: sync_member_votes(self.db_path, member, report)
 
     def display(self, member: Member) -> None:
         self._votes = self.store.votes_by(member)
         complete = self.synced_at(member) is not None
-        text = summary_text(self._votes) if complete or self._votes else ""
-        if text and not complete:
-            text = f"Incomplete, counting only votes downloaded so far. {text}"
-        if member.state in NON_VOTING:
-            text += " Delegates cannot vote on the final passage of bills."
-        self.summary.setText(text.strip())
+        self.summary.setText(describe_votes(self._votes, complete, member))
         self._filter()
 
     def _filter(self) -> None:

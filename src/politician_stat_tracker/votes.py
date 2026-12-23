@@ -13,10 +13,12 @@ from pathlib import Path
 
 import httpx
 
+from .member import NON_VOTING, Member
 from .net import SyncError, get, http_client, in_chunks
 from .store import Store
 
 FIRST_YEAR = 2025  # start of the 119th Congress
+START = date(FIRST_YEAR, 1, 3)
 RECHECK = timedelta(days=7)  # recent votes are sometimes corrected
 # The Senate site blocks visitors who download quickly, so go one at a time.
 SENATE_PAUSE = 0.75  # seconds
@@ -70,6 +72,40 @@ def summarize(votes: list[tuple[Vote, str]]) -> Summary:
     return Summary(
         len(casts), sum(c.startswith(PRESENT) for c in casts), casts.count(NOT_VOTING)
     )
+
+
+def describe_votes(votes: list[tuple[Vote, str]], complete: bool, member: Member) -> str:
+    """The line above a member's votes. `complete` is false until every vote is downloaded."""
+    text = ""
+    if complete or votes:
+        s = summarize(votes)
+        text = "No recorded votes." if not s.total else (
+            f"{s.total:,} roll-call votes: Present (abstained) {s.present} "
+            f"({s.present / s.total:.1%})"
+            f"  ·  Not voting {s.not_voting} ({s.not_voting / s.total:.1%})"
+        )
+        if not complete:
+            text = f"Incomplete, counting only votes downloaded so far. {text}"
+    if member.state in NON_VOTING:
+        text += " Delegates cannot vote on the final passage of bills."
+    return text.strip()
+
+
+def vote_chambers(member: Member) -> list[str]:
+    """The chambers whose votes this member can appear in."""
+    return member.chambers_since(START)
+
+
+def votes_synced_at(store: Store, member: Member) -> datetime | None:
+    times = [store.votes_synced_at(chamber) for chamber in vote_chambers(member)]
+    return min(times) if times and all(times) else None
+
+
+def sync_member_votes(
+    db_path: Path, member: Member, report: Callable[[str], None] = lambda text: None
+) -> None:
+    for chamber in vote_chambers(member):
+        sync_votes(db_path, chamber, report)
 
 
 def classify(issue: str, question: str, title: str) -> str:

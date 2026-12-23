@@ -12,12 +12,12 @@ from PySide6.QtWidgets import (
 )
 
 from ..keys import OPEN_STATES, KeyRing
-from ..member import STATES, years_months
+from ..member import STATES, format_date, years_months
 from ..officials import CHAMBERS, Official, committees_of
 from ..photos import fetch_official_photo, official_photo_path
 from ..state_bills import MAX_PAGES, PAGE, cache_key, sync_state_bills
 from ..store import Store
-from .overview import fill_form, format_date
+from .overview import fill_form
 from .photo import PhotoLabel
 from .section import SectionTab
 from .table import Column, LinkedTable

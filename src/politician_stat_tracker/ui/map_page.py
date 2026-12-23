@@ -19,11 +19,11 @@ from ..member import STATES, Member
 from ..net import SyncError
 from ..officials import LEVELS, Official, gaps, officials_for, people_synced_at, sync_people
 from ..store import Store, is_stale
+from ..text import fold
 from .map_view import MapView, country_path, local_paths
 from .official_profile import OfficialProfile
 from .table import Column, RecordTable, export_csv
 from .task import Task
-from .text import fold
 
 BUTTON_STATES = ("DC", "PR", "GU", "VI", "AS", "MP")
 MAX_MATCHES = 300

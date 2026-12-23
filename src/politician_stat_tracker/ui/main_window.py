@@ -15,6 +15,7 @@ from ..member import STATES, Member
 from ..store import Store
 from ..net import SyncError
 from ..sync import sync_members
+from ..text import fold
 from .bills import BillsTab
 from .committees import CommitteesTab
 from .donors import DonorsTab
@@ -24,7 +25,6 @@ from .overview import OverviewTab
 from .setup_dialog import SetupDialog
 from .table import Column, RecordTable, export_csv
 from .task import Task
-from .text import fold
 from .votes import VotesTab
 
 ABOUT = f"""<h3>Politician Stat Tracker {__version__}</h3>
@@ -274,10 +274,7 @@ class MainWindow(QMainWindow):
             and (state is None or member.state == state)
             and (current is None or member.is_current == current)
             and (committee is None or member.id in self.committee_members.get(committee, ()))
-            and all(
-                word in fold(f"{member.name} {member.sort_name} {member.state_name} {member.seat}")
-                for word in fold(self.search.text()).split()
-            )
+            and all(word in member.search_text for word in fold(self.search.text()).split())
         )
 
     def apply_filters(self) -> None:
@@ -303,10 +300,7 @@ class MainWindow(QMainWindow):
         if not member:
             return
         self.name_label.setText(member.name)
-        role = f"{member.party} · {member.role} · {member.state_name}"
-        if not member.is_current:
-            role += f" · Former member (left the current list by {member.former_since})"
-        self.role_label.setText(role)
+        self.role_label.setText(member.headline)
         self._show_tab()
 
     def _show_tab(self) -> None:

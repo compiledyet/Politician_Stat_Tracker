@@ -28,6 +28,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "android/app/src/main/python"]
 markers = ["live: contacts the real public data sources (run with: pytest -m live)"]
 addopts = "-m 'not live'"

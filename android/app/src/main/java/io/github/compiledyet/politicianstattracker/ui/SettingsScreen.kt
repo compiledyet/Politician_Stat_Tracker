@@ -1,0 +1,45 @@
+package io.github.compiledyet.politicianstattracker.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.github.compiledyet.politicianstattracker.BuildConfig
+
+private const val PROJECT = "https://github.com/compiledyet/Politician_Stat_Tracker"
+
+@Composable
+fun SettingsScreen() {
+    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
+        .padding(16.dp), Arrangement.spacedBy(12.dp)) {
+        Text("Settings", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+        Section("Version")
+        Text(BuildConfig.VERSION_NAME + if (BuildConfig.DEBUG) " (test version)" else "")
+        Muted("The app does not check for updates. New versions are on the releases page.")
+        LinkButton("Open the releases page", "$PROJECT/releases")
+        Section("About")
+        Text("Public data about members of the U.S. Congress. Not affiliated with any government " +
+            "body, party or campaign.")
+        Text("The data comes from third parties and can be late, incomplete or wrong. Check the " +
+            "original source before relying on it.")
+        Text("Sources: the congress-legislators project (public domain, CC0), the House Clerk and " +
+            "the U.S. Senate. Photos are official portraits from the unitedstates/images project " +
+            "(public domain), the House Clerk and the Biographical Directory.")
+        LinkButton("Open the project page", PROJECT)
+    }
+}
+
+@Composable
+private fun Section(title: String) = Text(title,
+    Modifier.padding(top = 8.dp).semantics { heading() }, MaterialTheme.colorScheme.primary,
+    style = MaterialTheme.typography.titleMedium)

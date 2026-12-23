@@ -57,6 +57,9 @@ shown for a place.
 - **Linux:** there is no download yet. [Run it from source](#run-from-source), or
   [build the AppImage](#build-the-packages) yourself.
 
+- **Android:** in development, with no download yet. [Build the test app](#build-the-android-app)
+  to try it.
+
 ## Run from source
 
 Needs Python 3.10 or newer.
@@ -106,11 +109,27 @@ keyring they are kept in memory until the app closes. You can also set `PST_API_
 `PST_OPENSTATES_KEY` and `PST_CIVICGRID_KEY`, which take priority. Keys are never written to a plain
 file.
 
+## Android app
+
+The Android app is being built in stages, in the `android` folder. So far it has the member list with
+search and filters, the Overview tab and the Votes tab. The map, the other tabs, API keys and CSV
+export are still to come. It needs a 64-bit phone with Android 8 or newer.
+
+Its screens are written for Android, and use the same Python code as the desktop app for data. The
+first download of Senate votes goes on when you leave the app, with a notification that can stop it.
+
 ## Tests
 
 ```
 python -m pytest            # offline, no keys needed
 python -m pytest -m live    # checks the real data sources
+```
+
+The Android screens have their own tests, which need an emulator or a phone:
+
+```powershell
+cd android
+.\gradlew.bat connectedDebugAndroidTest
 ```
 
 ## Build the packages
@@ -128,6 +147,18 @@ boundaries. It also explains what to review by hand.
 The Linux build makes `PoliticianStatTracker-x86_64.AppImage`. Make it executable with `chmod +x`. If
 it reports that FUSE is missing, run it with `--appimage-extract-and-run`. The Linux version has not
 been tested since the map was added.
+
+## Build the Android app
+
+Needs the [Android SDK](https://developer.android.com/studio), a Java 17 or 21 JDK and Python 3.13. Put
+the SDK's location in `android/local.properties`, for example `sdk.dir=C\:/Android/Sdk`, then:
+
+```powershell
+cd android
+.\gradlew.bat assembleDebug
+```
+
+This makes a test app at `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## About the data
 
@@ -189,3 +220,4 @@ legal limits, described in [About the data](#about-the-data).
 
 The interface uses Qt for Python (PySide6) under the LGPL v3. The packaged downloads include the
 licenses of the other libraries they contain; the LGPL and GPL texts are in `packaging/licenses`.
+The Android app uses Jetpack Compose (Apache 2.0) and Chaquopy (MIT) instead of Qt.

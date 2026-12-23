@@ -2,8 +2,9 @@ from datetime import date
 
 import pytest
 
-from politician_stat_tracker.member import Member, election_day, years_months
-from politician_stat_tracker.ui.overview import describe, format_duration
+from politician_stat_tracker.member import (
+    Member, describe, election_day, format_duration, years_months,
+)
 
 TODAY = date(2026, 12, 21)
 
