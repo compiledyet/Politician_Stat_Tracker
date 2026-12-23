@@ -50,12 +50,12 @@ shown for a place.
 
 ## Download
 
-Releases have two files, each a complete app with nothing to install:
-
-- **Windows:** `PoliticianStatTracker.exe`. It is not signed, so Windows SmartScreen or antivirus
-  software may warn about it or block it. If so, you can run the app from source instead.
-- **Linux (64-bit):** `PoliticianStatTracker-x86_64.AppImage`. Make it executable first with
-  `chmod +x`. If it reports that FUSE is missing, run it with `--appimage-extract-and-run`.
+- **Windows:** get `PoliticianStatTracker.exe` from the
+  [releases page](https://github.com/compiledyet/Politician_Stat_Tracker/releases). It is a complete
+  app with nothing to install. It is not signed, so Windows SmartScreen or antivirus software may
+  warn about it or block it. If so, you can run the app from source instead.
+- **Linux:** there is no download yet. [Run it from source](#run-from-source), or
+  [build the AppImage](#build-the-packages) yourself.
 
 ## Run from source
 
@@ -125,8 +125,9 @@ python packaging/smoke_test.py dist/PoliticianStatTracker.exe
 `packaging/make_map_data.py` rebuilds the shipped map data when the Census Bureau publishes new
 boundaries. It also explains what to review by hand.
 
-GitHub Actions tests and builds both packages for every push to `main` and every pull request. Pushing a tag such as `v0.1.0` also creates a
-draft release with both files.
+The Linux build makes `PoliticianStatTracker-x86_64.AppImage`. Make it executable with `chmod +x`. If
+it reports that FUSE is missing, run it with `--appimage-extract-and-run`. The Linux version has not
+been tested since the map was added.
 
 ## About the data
 
