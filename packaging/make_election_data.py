@@ -2,9 +2,9 @@
 
     python packaging/make_election_data.py path/to/a/download/folder
 
-It holds the winning party of each state and county, from the county tables of Call the Map
+It holds the winning party of each state, county and, where results allow, town. Most come from the county tables of Call the Map
 (https://www.callthemap.com/results/data, CC BY 4.0). Each state is shown by one race: U.S. Senate,
-or else governor, or else all of its U.S. House races together. Files already in the folder are
+or else governor, or else all of its U.S. House races together. For towns see town_results.py. Files already in the folder are
 reused, so empty it to get newer counts. After the next general election, change DATE.
 """
 
@@ -15,6 +15,7 @@ import gzip
 import json
 import sys
 from collections import Counter, defaultdict
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,6 +24,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from politician_stat_tracker.election import HOUSE  # noqa: E402
 from politician_stat_tracker.mapdata import atlas  # noqa: E402
 from politician_stat_tracker.net import http_client  # noqa: E402
+from town_results import WHOLE_COUNTIES, town_votes  # noqa: E402
 
 DATE = "November 3, 2026"
 TABLES = f"https://www.callthemap.com/results/data/{DATE[-4:]}/"
@@ -64,6 +66,7 @@ def main() -> None:
     races, by_county = table(folder, "races.csv"), table(folder, "counties.csv")
     places = atlas()
     offices, results = {}, {}
+    all_votes, all_totals = {}, {}
     for state in places.outlines:
         if state not in places.places or places.places[state].level != "state":
             continue
@@ -94,12 +97,40 @@ def main() -> None:
                 votes[row["fips"]][row["party_a"]] += int(row["votes_a"])
                 votes[row["fips"]][row["party_b"]] += int(row["votes_b"])
                 totals[row["fips"]] += int(row["total_votes"])
+        all_votes |= votes
+        all_totals |= totals
         counties = {place.id: place.name for place in places.inside(places.places[state])}
         for code, name in counties.items():
             if code in totals:
                 results[code] = outcome(f"{name}, {state}", votes[code], totals[code])
         if missing := [name for code, name in counties.items() if code not in totals]:
             print(f"{state}: no results for {len(missing)} counties:", ", ".join(missing[:4]))
+
+    # Towns: from precincts in some states, and cities that are a whole county in any.
+    shown_by = {state: ("SEN-" if office == "U.S. Senate" else "GOV-") + state
+                for state, office in offices.items()}
+
+    def precinct_table(race: str) -> list[dict]:
+        (folder / "precincts").mkdir(exist_ok=True)
+        return table(folder, f"precincts/{race}.csv")[race]
+
+    date = datetime.strptime(DATE, "%B %d, %Y").strftime("%Y%m%d")
+    for state, towns in town_votes(folder, date, by_county, precinct_table, shown_by).items():
+        first = by_county[shown_by[state]][0]
+        for town, (a, b, total) in towns.items():
+            votes = Counter({first["party_a"]: a, first["party_b"]: b})
+            results[town] = outcome(f"{places.places[town].name}, {state}", votes, total)
+    alike = dict(WHOLE_COUNTIES)
+    for county in places.inside(places.places["VA"]):
+        if county.name.endswith(" city"):
+            alike |= {town.id: [county.id] for town in places.inside(county)
+                      if f"{town.name} city" == county.name}
+    for town, codes in alike.items():
+        votes, total = Counter(), 0
+        for code in codes:
+            votes += all_votes[code]
+            total += all_totals[code]
+        results[town] = outcome(places.places[town].full_name, votes, total)
 
     results = {code: found for code, found in results.items() if found}
     text = json.dumps({"date": DATE, "offices": offices, "results": results},

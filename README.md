@@ -47,10 +47,10 @@ Members of Congress open in the Congress tab. State legislators have an overview
 bills; other officials have an overview. **Most towns have no mayor listed, and no free national
 source covers council members or county officials.** The app says so where data is missing.
 
-States and counties have the color of the party that won there in the November 2026 election, and the
+States, counties and many towns have the color of the party that won there in the November 2026 election, and the
 map names the race it shows: U.S. Senate, or governor where there was no Senate race, or all U.S.
 House votes together where there was neither. Point at a place, or see the list, for the percentages.
-Towns have no color, as results are not published by town.
+Many towns have no color, because [their results are not available](#about-the-data).
 
 Drag to move the map, and use the mouse wheel or the buttons to zoom. The list of places below the
 map does the same job from the keyboard: press Enter to open one. **Export CSV** saves the officials
@@ -159,7 +159,8 @@ python packaging/smoke_test.py dist/PoliticianStatTracker.exe
 
 `packaging/make_map_data.py` rebuilds the shipped map data when the Census Bureau publishes new
 boundaries. It also explains what to review by hand. `packaging/make_election_data.py` rebuilds the
-election results, for later counts or the next election.
+election results, for later counts or the next election; `packaging/town_results.py` holds the rules
+for towns.
 
 The Linux build makes `PoliticianStatTracker-x86_64.AppImage`. Make it executable with `chmod +x`. If
 it reports that FUSE is missing, run it with `--appimage-extract-and-run`. The Linux version has not
@@ -220,6 +221,12 @@ both: every later version must be signed with the same key. Never add the key to
   which can differ from who won most seats. The results were read on December 26, 2026, and some
   states had not certified theirs. The county figures of Kansas and Ohio are from an earlier count with
   about 98% of the votes, so very close counties there could be wrong.
+- About 8,000 of the 36,000 towns have a color: nearly all in Connecticut, Massachusetts, Minnesota, New
+  Hampshire, Rhode Island and Vermont, many in Michigan, New Jersey, New York and Pennsylvania, and
+  cities elsewhere that are a whole county, such as San Francisco, Denver and Virginia's independent
+  cities. In other states precincts cross town borders, so a town's result could only be guessed. Counties
+  whose precincts do not add up to the published result, and towns whose name is ambiguous, are left
+  out. Villages in Michigan, New York and Vermont vote with the town around them, so they have no color.
 - Alaska counts votes by state House district, so its boroughs have no color. Neither do Kalawao County,
   Hawaii, D.C. and the territories, which the source does not cover.
 - Some districts are not on the Census map, such as New Hampshire's floterial districts and Maine's
@@ -243,7 +250,9 @@ both: every later version must be signed with the same key. Never add the key to
   [Census Bureau](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html)
   [Call the Map](https://www.callthemap.com/results/data) for election results
   ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); partly compiled by
-  [civicAPI](https://civicapi.org/) and Wikipedia; reduced here to the winner and shares)
+  [civicAPI](https://civicapi.org/) and Wikipedia; town results also from
+  [OpenElections](https://openelections.net/) and the
+  [Minnesota Secretary of State](https://electionresults.sos.mn.gov/); reduced here to the winner and shares)
   and, optionally, [CivicGrid](https://www.civicgrid.org/).
 
 ## License

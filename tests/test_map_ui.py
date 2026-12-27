@@ -16,6 +16,9 @@ from test_map import HOUSTON, IDS, PEOPLE, SQUARE, answering, archive, shapefile
 from test_ui import app, no_download, wait_for, window  # noqa: F401
 
 
+MINNEAPOLIS = "2743000"
+
+
 @pytest.fixture
 def page(app, window, monkeypatch):  # noqa: F811
     """The Map tab with Texas data stored and outlines for Houston."""
@@ -242,7 +245,19 @@ def test_states_and_counties_have_the_colour_of_the_party_that_won(page):
     assert page.map.areas["48269"].brush().color().name() == COLOURS["R"]  # King
     assert "in each county, November 2026" in page.legend.text()
     go(page, "48201")
-    assert not page.legend.isVisible()  # towns have no results
+    assert "no color" in page.legend.text()  # Texas has no results by town
+
+
+def test_a_chosen_town_keeps_its_party_colour(page):
+    mapdata.sync_outlines(page.db_path, "MN", answering(
+        lambda r: httpx.Response(200, content=shapefile([(MINNEAPOLIS, [SQUARE])]))))
+    go(page, "27053", MINNEAPOLIS)
+    area = page.map.areas[MINNEAPOLIS]
+    assert area.brush().color().name() == COLOURS["D"]
+    assert area.pen().color().name() == "#ffffff" and area.pen().width() == 3
+    assert "in each town" in page.legend.text() and "88.9%" in area.toolTip()
+    go(page, "27053")
+    assert area.pen().width() == 1
 
 
 def test_pointing_at_a_coloured_area_keeps_its_colour_afterwards(page):

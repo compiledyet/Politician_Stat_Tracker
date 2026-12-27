@@ -41,7 +41,8 @@ fun SettingsScreen(onKeys: () -> Unit, onLicenses: () -> Unit) {
             "the U.S. Senate and both chambers' financial disclosure sites. State officials and mayors are from Open States (public domain). Maps " +
             "are from the U.S. Census Bureau. Election results of 2026 are from Call the Map " +
             "(callthemap.com/results, CC BY 4.0), partly compiled by civicAPI (civicapi.org) and " +
-            "Wikipedia, reduced here to the winner and shares. With a key: Congress.gov, OpenFEC, Open States and " +
+            "Wikipedia; town results also from OpenElections (openelections.net) and the Minnesota " +
+            "Secretary of State; reduced here to the winner and shares. With a key: Congress.gov, OpenFEC, Open States and " +
             "CivicGrid.")
         Text("Photos of members are official portraits from the unitedstates/images project (public " +
             "domain), the House Clerk and the Biographical Directory. Photos of state officials come " +

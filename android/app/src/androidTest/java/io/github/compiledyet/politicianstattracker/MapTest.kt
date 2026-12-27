@@ -132,6 +132,7 @@ class MapTest : AppTest() {
         see("The party that won each state")
         find("harris county tx", "Harris County", "·  Texas")
         titled("Harris County, Texas")
+        see("These towns have no color")
         back()
         titled("Texas")
         see("The party with the most votes for U.S. Senate")

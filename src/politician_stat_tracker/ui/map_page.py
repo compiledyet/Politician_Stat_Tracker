@@ -325,14 +325,18 @@ class MapPage(QWidget):
     def _show_results(self, paths: dict, places: list[Place], **options) -> None:
         """Draw areas in the colour of the party that won them."""
         won = {p.id: found for p in places if (found := result(p))}
+        names = {p.id: f"{p.name} ({p.kind.lower()})" if p.level == "town" else p.name
+                 for p in places}
         self.map.show_areas(
-            paths, {p.id: f"{p.name}\n{won[p.id].full}" if p.id in won else p.name for p in places},
+            paths, {code: f"{name}\n{won[code].full}" if code in won else name
+                    for code, name in names.items()},
             colours={code: found.colour for code, found in won.items()}, **options)
 
     def _show_legend(self) -> None:
-        inside = self.atlas.inside(self.place)
+        here = self.county or self.place
+        inside = self.atlas.inside(here)
         # The territories are buttons, not part of the map.
-        key = legend(self.place, [p for p in inside if self.place or p.id in self.map.areas])
+        key = legend(here, [p for p in inside if here or p.id in self.map.areas])
         self.legend.setVisible(key is not None)
         if key:
             swatches = "&nbsp;&nbsp; ".join(
@@ -346,10 +350,10 @@ class MapPage(QWidget):
         shown = {code: outlines[code] for code in towns}
         paths = local_paths({"": self.atlas.outlines[self.county.id], **shown})
         backdrop = paths.pop("")
-        self.map.show_areas(
-            paths, {code: f"{p.name} ({p.kind.lower()})" for code, p in towns.items()}, backdrop,
+        self._show_results(
+            paths, list(towns.values()), backdrop=backdrop,
             # Villages lie inside townships and must stay clickable.
-            {code for code in towns if len(code) == PLACE_CODE})
+            above={code for code in towns if len(code) == PLACE_CODE})
 
     def _fill_places(self) -> None:
         if self.search.text().strip():

@@ -27,6 +27,8 @@ def test_a_result_names_its_race():
     places = atlas().places
     assert result(places["TX"]).full == \
         "Democratic 55.1%, Republican 42.9% (U.S. Senate, 2026)"
+    assert result(places["2743000"]).winner == "Democratic"  # Minneapolis
+    assert result(places["3651000"]) and result(places["4835000"]) is None  # New York, Houston
     assert result(places["CA"]).office == "governor"
     assert result(places["WA"]).office == HOUSE
 
@@ -42,4 +44,5 @@ def test_the_legend_explains_only_what_the_map_shows():
     assert names("TX") == ["Democratic", "Republican"]
     assert names("HI") == ["Democratic", "No result"]
     assert "Independent" in names("SD")
-    assert names("AK") == [] and names("PR") is None and names("48201") is None
+    assert names("AK") == [] and names("48201") == []
+    assert names("27053") [:2] == ["Democratic", "Republican"]  # Hennepin, Minnesota

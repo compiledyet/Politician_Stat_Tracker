@@ -265,6 +265,7 @@ def drawing(name: str) -> str:
                 outlines = (town_outlines(store, here.state) or {}) if towns == "towns" else {}
             shown = {p.id: outlines[p.id] for p in places.inside(here) if p.id in outlines}
             backdrop = places.outlines[here.id]
+            key = legend(here, places.inside(here))
             # Villages lie inside townships and must stay on top.
             above = {c for c in shown if len(c) == PLACE_CODE}
         else:

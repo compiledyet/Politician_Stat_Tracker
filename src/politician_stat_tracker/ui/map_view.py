@@ -10,8 +10,8 @@ from ..projection import country_projection, local_projection
 from ..shapes import unpack
 
 SIZE = 1000  # width of a map in scene units
-LAND, HOVER = QColor("#29313c"), QColor("#35506a")
-CHOSEN = QColor("#2b5f8a")
+LAND, HOVER = QColor("#29313c"), QColor("#3d4757")
+OUTLINE = QColor("#ffffff")  # of the chosen area: a fill would look like a party
 BORDER, BACKDROP = QColor("#5b6675"), QColor("#1a1e25")
 EDGE = QColor("#14171c")  # between coloured areas, where BORDER hardly shows
 MAX_ZOOM = 40
@@ -47,17 +47,24 @@ class Area(QGraphicsPathItem):
         self.setToolTip(name)
         self.setAcceptHoverEvents(True)
         self.setZValue(level)
-        pen = QPen(EDGE if colour else BORDER, 1)
+        self.edge = EDGE if colour else BORDER
+        self.level = level
+        self.outline(self.edge, 1)
+        self.setBrush(self.land)
+
+    def outline(self, colour: QColor, width: int) -> None:
+        pen = QPen(colour, width)
         pen.setCosmetic(True)  # the same width at every zoom
         self.setPen(pen)
-        self.setBrush(self.land)
 
     def shape(self) -> QPainterPath:
         # The default also counts the border, whose width here is in pixels, not map units.
         return self.path()
 
     def paint_state(self, hovered: bool = False) -> None:
-        self.setBrush(QBrush(CHOSEN if self.chosen else self.hover if hovered else self.land))
+        self.setBrush(QBrush(self.hover if hovered else self.land))
+        self.outline(OUTLINE if self.chosen else self.edge, 3 if self.chosen else 1)
+        self.setZValue(self.level + (0.5 if self.chosen else 0))  # so that neighbours leave it whole
 
     def hoverEnterEvent(self, event) -> None:
         self.paint_state(hovered=True)

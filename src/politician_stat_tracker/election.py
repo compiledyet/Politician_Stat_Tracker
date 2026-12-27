@@ -1,4 +1,4 @@
-"""Which party won each state and county in the latest general election, to colour the map."""
+"""Which party won each state, county and town in the latest general election, to colour the map."""
 
 from __future__ import annotations
 
@@ -63,26 +63,30 @@ def result(place: Place) -> Result | None:
 
 
 def legend(here: Place | None, shown: list[Place]) -> Legend | None:
-    """Explains the colours of the country's or a state's map. Towns have no results."""
+    """Explains the colours of a map. Many towns have no result."""
     results = [result(place) for place in shown]
     month = "{0} {2}".format(*_data()["date"].split())  # "November 2026"
+    inside = "town" if here and here.level == "county" else "county"
     if here is None:
         text = f"The party that won each state's U.S. Senate race in {month}. Where there was " \
                "none: governor, or else the most U.S. House votes."
-    elif here.level != "state" or not shown:
+    elif here.level == "town" or not shown:
         return None
+    elif here.level == "county" and not any(results):
+        text = "These towns have no color: their results are not published by town, or could not " \
+               "be matched reliably."
     elif here.id == "AK":
         text = "Alaska counts votes by state House district, not by borough, so its boroughs " \
                "have no color."
     elif not any(results):
         return None
-    elif _data()["offices"][here.id] == HOUSE:
-        text = f"The party with the most U.S. House votes in each county, {month}."
+    elif _data()["offices"][here.state] == HOUSE:
+        text = f"The party with the most U.S. House votes in each {inside}, {month}."
     else:
-        text = f"The party with the most votes for {_data()['offices'][here.id]} in each " \
-               f"county, {month}."
+        text = f"The party with the most votes for {_data()['offices'][here.state]} in each " \
+               f"{inside}, {month}."
     won = {r.winner: r.colour for r in results if r}
     items = [(name, won[name]) for name in (*PARTIES.values(), "Other") if name in won]
     if won and not all(results):
-        items.append(("No result", ""))
+        items.append(("Tied or no result" if inside == "town" else "No result", ""))
     return Legend(tuple(items), text)

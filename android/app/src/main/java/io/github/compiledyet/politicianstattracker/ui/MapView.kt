@@ -41,7 +41,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 val Land = Color(0xFF29313C)
-private val Chosen = Color(0xFF2B5F8A)
+private val Outline = Color(0xFFFFFFFF) // of the chosen area: a fill would look like a party
 private val Border = Color(0xFF5B6675)
 private val Edge = Color(0xFF14171C) // between coloured areas, where Border hardly shows
 private val Backdrop = Color(0xFF1A1E25)
@@ -175,8 +175,11 @@ fun MapView(map: MapShapes, chosen: String?, modifier: Modifier = Modifier, onTa
                 drawPath(map.backdrop, Backdrop)
                 drawPath(map.backdrop, Border, style = line)
                 for (area in map.areas) if (visible.overlaps(area.bounds)) {
-                    drawPath(area.path, if (area.id == chosen) Chosen else area.color)
+                    drawPath(area.path, area.color)
                     drawPath(area.path, if (area.color == Land) Border else Edge, style = line)
+                }
+                map.areas.find { it.id == chosen }?.let {
+                    drawPath(it.path, Outline, style = Stroke(3.dp.toPx() / scale))
                 }
             }
         }

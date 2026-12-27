@@ -140,6 +140,9 @@ def test_maps_come_with_party_colours_and_what_they_mean(tmp_path):
     colours = {area["id"]: area["color"] for area in country["areas"]}
     assert colours["TX"] == COLOURS["D"] and colours["WY"] == COLOURS["R"] and colours["DC"] == ""
     assert {"name": "Republican", "color": COLOURS["R"]} in country["legend"]["items"]
-    assert json.loads(bridge.drawing("48201:empty"))["legend"] is None
+    assert json.loads(bridge.drawing("48201:empty"))["legend"]["items"] == []
+    assert "in each town" in json.loads(bridge.drawing("27053:empty"))["legend"]["text"]
+    towns = {p["id"]: p["detail"] for p in place("27053")["inside"]}
+    assert "Democratic 88.9%" in towns["2743000"]
     texas = {p["id"]: p["detail"] for p in place("TX")["inside"]}
     assert "Democratic 65.6%" in texas["48201"]
