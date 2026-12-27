@@ -8,7 +8,7 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from politician_stat_tracker import sync, votes
+from politician_stat_tracker import court, sync, votes
 from politician_stat_tracker.keys import CIVICGRID_KEY, ENV_VAR, OPEN_STATES_KEY
 from politician_stat_tracker.member import Member
 
@@ -26,6 +26,7 @@ def isolated(monkeypatch):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(sync, "MIN_MEMBERS", 5)
     monkeypatch.setattr(votes, "SENATE_PAUSE", 0)
+    monkeypatch.setattr(court, "PAUSE", 0)
 
 
 @pytest.fixture

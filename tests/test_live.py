@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from politician_stat_tracker import (
-    house_trades, keys, mapdata, officials, senate_trades, sync, votes,
+    court, house_trades, keys, mapdata, officials, senate_trades, sync, votes,
 )
 from politician_stat_tracker.net import SyncError
 from politician_stat_tracker.store import Store
@@ -45,6 +45,22 @@ def test_key_check(service):
 
 def test_signup_page():
     assert httpx.get(keys.SIGNUP_URL, follow_redirects=True, timeout=20).status_code == 200
+
+
+def test_supreme_court_sources(tmp_path):
+    """The justices and rulings are still listed, and the latest rulings can still be read."""
+    today = date.today()
+    with sync.http_client() as http:
+        people = court.parse_justices(
+            http.get(court.MEMBERS).text, http.get(court.ABOUT).text, today)
+        term = court.term_of(today) - 1
+        listed = court.parse_rulings(
+            http.get(f"{court.SITE}/opinions/slipopinion/{term % 100}").text, term)
+        ruling = next(r for r in listed if r["kind"] == court.SIGNED)
+        read = court.read_ruling(http.get(ruling["url"]).content, ruling, people)
+    assert 7 <= len(people) <= 9 and all(j.born and j.photo for j in people)
+    assert len(listed) > 40 and all(r["holding"] for r in listed if r["kind"] != court.DECREE)
+    assert len(read["votes"]) >= 7
 
 
 def test_house_trade_sources():

@@ -7,8 +7,10 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import court
 from .congress_api import bill_label, bill_order, timing, when
 from .fec_api import money
+from .disclosures import SECTIONS, lowest_value
 from .finances import describe_report, lowest_amount, trade_note
 from .text import fold
 
@@ -119,4 +121,44 @@ OFFICIALS = [
     Column("Level", lambda o: o.level), Column("Source", lambda o: o.source),
     Column("Checked", lambda o: o.checked), Column("Note", lambda o: o.warning),
     Column("Link", lambda o: o.url),
+]
+
+JUSTICES = [
+    Column("Name", lambda j: j.name, lambda j: fold(j.last), stretch=True),
+    Column("Position", lambda j: "Chief Justice" if j.chief else "Associate Justice",
+           lambda j: (not j.chief, j.since), 125),  # the Court's own order
+    Column("Since", lambda j: j.since, width=95),
+]
+
+_CASE = [
+    Column("Date", lambda r: r["day"], width=90),
+    Column("Case", lambda r: r["name"], stretch=True),
+    Column("Result", court.outcome, width=130),
+]
+_ABOUT = [
+    Column("Docket", lambda r: r["docket"]), Column("Type", lambda r: court.KINDS[r["kind"]]),
+    Column("Holding", lambda r: r["holding"]), Column("Votes explained", court.explain),
+]
+
+
+def rulings_by(justices: list[court.Justice], in_file: bool = False) -> list[Column]:
+    """Every ruling, with a column for how each justice voted. A file has more room."""
+    vote = court.vote_of if in_file else court.short_vote
+    return [*_CASE, *(Column(j.last, lambda r, j=j: vote(r, j), width=88) for j in justices),
+            *(_ABOUT if in_file else ())]
+
+
+def votes_of(justice: court.Justice, in_file: bool = False) -> list[Column]:
+    return [*_CASE, Column("Voted", lambda r: court.vote_of(r, justice), width=165),
+            Column("Wrote", lambda r: court.wrote(r, justice), width=205),
+            *(_ABOUT if in_file else ())]
+
+
+DISCLOSED = [
+    Column("Section", lambda e: SECTIONS[e["section"]],
+           lambda e: list(SECTIONS).index(e["section"]), 175),
+    Column("Entry", lambda e: e["name"], stretch=True),
+    Column("Value", lambda e: e["value"], lambda e: lowest_value(e["value"]), 170),
+    Column("Details", lambda e: e["detail"], stretch=True),
+    Column("Notes", lambda e: "; ".join(e["notes"]), width=120),
 ]

@@ -43,9 +43,11 @@ import kotlinx.coroutines.launch
 @Composable
 fun SectionTab(
     app: App, kind: String, person: String, place: String, open: Boolean, onAddKey: () -> Unit,
+    search: String = "",
 ) {
     var data by remember(kind, person) { mutableStateOf<Section?>(null) }
-    var chosen by rememberSaveable { mutableStateOf(HashMap<String, String>()) }
+    var picked by rememberSaveable { mutableStateOf(HashMap<String, String>()) }
+    val chosen = if (search.isEmpty()) picked else HashMap(picked).apply { put("search", search) }
     var opened by rememberSaveable { mutableStateOf<String?>(null) }
     var filtering by rememberSaveable { mutableStateOf(false) }
     val position = rememberLazyListState()
@@ -76,7 +78,7 @@ fun SectionTab(
     }
 
     fun choose(name: String, value: String) {
-        chosen = HashMap(chosen).apply { put(name, value) }
+        picked = HashMap(picked).apply { put(name, value) }
         opened = null
         scope.launch { position.scrollToItem(0) }
     }

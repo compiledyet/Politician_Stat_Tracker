@@ -127,7 +127,7 @@ def test_photo_is_kept_and_problems_are_explained(app, monkeypatch):
 
     def fetch(folder, bioguide):
         calls.append(bioguide)
-        return photos._save(b"\xff\xd8\xff", photos.photo_path(folder, bioguide))
+        return photos.save_photo(b"\xff\xd8\xff", photos.photo_path(folder, bioguide))
 
     monkeypatch.setattr(photos, "fetch_photo", fetch)
     first = json.loads(bridge.photo("F000468"))

@@ -1,0 +1,7 @@
+<!-- Scales of justice. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M11,2H13V4.2L19.5,5.5V7.5L18.9,7.4L22,14H14.4L17.5,7.1L13,6.2V19H17V21H7V19H11V5.8L6.5,4.9L9.6,12H2L5.1,4.6L4.5,4.5V2.5L11,3.8ZM4.3,10H7.3L5.8,6.6ZM16.7,12H19.7L18.2,8.6Z"
+        android:fillType="evenOdd" />
+</vector>

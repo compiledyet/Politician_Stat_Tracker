@@ -3,7 +3,7 @@
 # Politician Stat Tracker
 
 A free, open-source, dark-themed app for Windows, Linux and Android that shows public data about
-members of the U.S. Congress, state officials and mayors. It is not affiliated with any government
+members of the U.S. Congress, the Supreme Court, state officials and mayors. It is not affiliated with any government
 body, party or campaign.
 
 > **This app was vibe-coded.** The code was created by Claude, Anthropic's AI model, directed by a
@@ -55,6 +55,20 @@ Many towns have no color, because [their results are not available](#about-the-d
 Drag to move the map, and use the mouse wheel or the buttons to zoom. The list of places below the
 map does the same job from the keyboard: press Enter to open one. **Export CSV** saves the officials
 shown for a place.
+
+### Supreme Court
+
+The sitting justices, and every ruling with an opinion of the Court from the past 365 days:
+
+| Part | Contents |
+| --- | --- |
+| **Rulings** | What was decided, how each justice voted, the Court's own words on who joined whom, and a link to the opinion |
+| **Overview** | A justice's photo, position, time in that position, age, and who appointed them |
+| **Votes** | How the justice voted in each ruling, what they wrote, and a count of each kind of vote |
+| **Finances** | Their latest financial disclosure report: outside positions and income, paid travel, gifts, debts and investments |
+
+The first download reads about 75 opinions and takes two or three minutes, because the Court's site asks
+automated visitors to go slowly. Later updates read only what is new. No key is needed.
 
 ## Download
 
@@ -123,7 +137,7 @@ file.
 The Android app shows the same information as the desktop app. It needs a 64-bit phone with Android 8
 or newer. Lists are cards that open when tapped, and the button beside them filters and sorts. The share
 button sends a list to another app as a CSV file. **Search** in the bottom menu finds members on the
-Congress tab and places on the Map tab.
+Congress tab, places on the Map tab and rulings on the Court tab.
 
 [API keys](#api-keys) work as on the desktop: enter your own under **Settings > Add or change keys**. They
 are encrypted by the phone's secure storage and left out of backups, so enter them again on a new phone.
@@ -160,7 +174,8 @@ python packaging/smoke_test.py dist/PoliticianStatTracker.exe
 `packaging/make_map_data.py` rebuilds the shipped map data when the Census Bureau publishes new
 boundaries. It also explains what to review by hand. `packaging/make_election_data.py` rebuilds the
 election results, for later counts or the next election; `packaging/town_results.py` holds the rules
-for towns.
+for towns. `packaging/make_disclosures.py` rebuilds the justices' financial reports, which come out once
+a year, and explains which files to save by hand first.
 
 The Linux build makes `PoliticianStatTracker-x86_64.AppImage`. Make it executable with `chmod +x`. If
 it reports that FUSE is missing, run it with `--appimage-extract-and-run`. The Linux version has not
@@ -191,8 +206,8 @@ both: every later version must be signed with the same key. Never add the key to
 ## About the data
 
 - The data can be late, incomplete or wrong. Check the original source before relying on it.
-- Federal law restricts commercial use of campaign donor records and of members' financial
-  disclosure reports.
+- Federal law restricts commercial use of campaign donor records and of members' and justices'
+  financial disclosure reports.
 - Bills, votes and committee activity start with the 119th Congress (January 2025).
 - "Present" is counted separately from "Not Voting", which usually means absent. Quorum calls are
   left out of both. The House Clerk leaves the Speaker out of votes they did not cast.
@@ -209,6 +224,17 @@ both: every later version must be signed with the same key. Never add the key to
 - The Senate site requires each visitor to agree to a statement on prohibited uses. The app shows it
   and downloads Senate reports only after you agree, once each time you start the app. If the site
   refuses the app, use the link to the site instead.
+- The app reads the justices' votes from the text of each opinion, so a misreading is possible. The
+  opinion itself is one click away. "Agreed with result only" means they did not join the majority's
+  reasoning, and "Partly dissented" that they agreed with part of the result.
+- An unsigned opinion names only the justices who chose to disagree publicly. The others are shown as
+  "No dissent noted", which does not prove they agreed.
+- Orders without an opinion of the Court are not listed. That leaves out most emergency orders and all
+  refusals to hear a case.
+- The justices' financial reports come with the app and do not update by themselves. The judiciary's
+  [own database](https://pub.jefs.uscourts.gov/) makes each visitor register, so they were read from the
+  copies that [Fix the Court](https://fixthecourt.com/2025disclosures/), a nonprofit, posts. The app
+  links to both. They cover 2025, and values are the ranges reported.
 - The map lists officials whose districts overlap a place, so not all of them represent every address
   in it. It uses the Census Bureau's 2025 lines, and ignores overlaps under 1% of both the place and
   the district, which are nearly always differences in how borders were drawn.
@@ -245,7 +271,8 @@ both: every later version must be signed with the same key. Never add the key to
   [Senate](https://www.senate.gov/legislative/votes_new.htm),
   [Congress.gov](https://api.congress.gov/), the
   [House](https://disclosures-clerk.house.gov/) and [Senate](https://efdsearch.senate.gov/)
-  financial disclosure sites, [OpenFEC](https://api.open.fec.gov/developers/),
+  financial disclosure sites, the [Supreme Court](https://www.supremecourt.gov/),
+  [Fix the Court](https://fixthecourt.com/), [OpenFEC](https://api.open.fec.gov/developers/),
   [Open States](https://github.com/openstates/people) (public domain), the
   [Census Bureau](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html)
   [Call the Map](https://www.callthemap.com/results/data) for election results

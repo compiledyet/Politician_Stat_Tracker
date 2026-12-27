@@ -47,6 +47,7 @@ import io.github.compiledyet.politicianstattracker.R
 // Each tab has its own stack of screens, so its routes start with its name.
 private const val CONGRESS = "congress"
 private const val MAP = "map"
+private const val COURT = "court"
 private const val SETTINGS = "settings"
 
 @Composable
@@ -54,8 +55,9 @@ fun AppScreens(app: App) {
     val navigation = rememberNavController()
     val members: MembersModel = viewModel { MembersModel(app) }
     val map: MapModel = viewModel { MapModel(app, createSavedStateHandle()) }
+    val court: CourtModel = viewModel { CourtModel(app) }
     Scaffold(
-        bottomBar = { BottomBar(navigation, members, map) },
+        bottomBar = { BottomBar(navigation, members, map, court) },
         // Each screen leaves room for the status bar itself.
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
     ) { padding ->
@@ -82,6 +84,16 @@ fun AppScreens(app: App) {
                         { navigation.push("$MAP/keys") }) { navigation.popBackStack() }
                 }
             }
+            navigation("$COURT/all", COURT) {
+                composable("$COURT/all") {
+                    CourtScreen(app, court) { navigation.push("$COURT/justice/$it") }
+                }
+                composable("$COURT/justice/{id}") { entry ->
+                    JusticeScreen(app, entry.arguments?.getString("id").orEmpty()) {
+                        navigation.popBackStack()
+                    }
+                }
+            }
             navigation("$SETTINGS/all", SETTINGS) {
                 composable("$SETTINGS/all") {
                     SettingsScreen({ navigation.push("$SETTINGS/keys") },
@@ -104,7 +116,9 @@ private fun NavGraphBuilder.sharedScreens(app: App, tab: String, navigation: Nav
 }
 
 @Composable
-private fun BottomBar(navigation: NavController, members: MembersModel, map: MapModel) {
+private fun BottomBar(
+    navigation: NavController, members: MembersModel, map: MapModel, court: CourtModel,
+) {
     val entry by navigation.currentBackStackEntryAsState()
     val route = entry?.destination?.route.orEmpty()
 
@@ -122,11 +136,13 @@ private fun BottomBar(navigation: NavController, members: MembersModel, map: Map
     val (search, results) = when {
         route.startsWith("$CONGRESS/") -> members.search to "$CONGRESS/list"
         route.startsWith("$MAP/") -> map.search to "$MAP/place"
+        route.startsWith("$COURT/") -> court.search to "$COURT/all"
         else -> null to ""
     }
     val items: @Composable RowScope.() -> Unit = {
         item(CONGRESS, "$CONGRESS/list", "Congress", painterResource(R.drawable.ic_congress))
         item(MAP, "$MAP/place", "Map", painterResource(R.drawable.ic_map))
+        item(COURT, "$COURT/all", "Court", painterResource(R.drawable.ic_court))
         NavigationBarItem(
             false,
             {

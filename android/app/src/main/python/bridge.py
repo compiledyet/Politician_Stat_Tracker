@@ -15,7 +15,7 @@ from importlib.metadata import distributions
 from pathlib import Path
 
 import sections
-from politician_stat_tracker import mapdata, official_facts, officials, photos, sync, votes
+from politician_stat_tracker import court, mapdata, official_facts, officials, photos, sync, votes
 from politician_stat_tracker.civicgrid import everyone_for, lookup_due, sync_leader
 from politician_stat_tracker.keys import (
     CIVICGRID, OPTIONAL_SERVICES, SERVICES, KeyRing, Service, Source, test_key,
@@ -337,10 +337,48 @@ def official_photo(place_id: str, official_id: str) -> str:
                   lambda: photos.fetch_official_photo(folder, official_id, image))
 
 
+# The Supreme Court
+
+def court_members() -> str:
+    today = date.today()
+    with _store() as store:
+        return json.dumps({
+            "status": sections.status(court.JOB, court.court_synced_at(store)),
+            "justices": [
+                {"id": j.id, "name": j.name, "detail": f"{j.title}  ·  {j.served(today)}"}
+                for j in court.justices(store)],
+        })
+
+
+def _justice(store: Store, justice_id: str) -> court.Justice | None:
+    return next((j for j in court.justices(store) if j.id == justice_id), None)
+
+
+def justice(justice_id: str) -> str | None:
+    with _store() as store:
+        person = _justice(store, justice_id)
+    return person and json.dumps({
+        "id": person.id, "name": person.name, "headline": person.headline,
+        "facts": [{"label": label, "value": value}
+                  for label, value in court.describe_justice(person, date.today())],
+        "note": "", "url": court.ABOUT, "legislator": False,
+    })
+
+
+def justice_photo(justice_id: str) -> str:
+    with _store() as store:
+        person = _justice(store, justice_id)
+    if person is None:
+        return json.dumps({"problem": "No photo available"})
+    folder = _folder / "photos"
+    return _photo(court.justice_photo_path(folder, person),
+                  lambda: court.fetch_justice_photo(folder, person))
+
+
 # The other tabs
 
 def section(kind: str, person_id: str, place_id: str, chosen: str) -> str | None:
-    """A tab of a member of Congress or, with a place, of a state legislator."""
+    """A tab of a member of Congress, of a justice or, with a place, of a state legislator."""
     found = _section(kind, person_id, place_id, chosen)
     if found is None:
         return None
@@ -350,6 +388,17 @@ def section(kind: str, person_id: str, place_id: str, chosen: str) -> str | None
 
 def _section(kind: str, person_id: str, place_id: str, chosen: str) -> dict | None:
     picked = json.loads(chosen)
+    if kind == "court-rulings":
+        with _store() as store:
+            return sections.rulings(store, picked)
+    if kind.startswith("court-"):
+        with _store() as store:
+            person = _justice(store, person_id)
+            if person is None:
+                return None
+            if kind == "court-votes":
+                return sections.justice_votes(store, person, picked)
+            return sections.justice_finances(person, picked)
     if kind.startswith("state-"):
         found = _official(place_id, person_id)
         if found is None:
@@ -373,6 +422,9 @@ def _section(kind: str, person_id: str, place_id: str, chosen: str) -> dict | No
 def update_section(kind: str, person_id: str, place_id: str, force: bool, progress) -> str | None:
     """`force` when the user asked for it, rather than the data being old."""
     global _agreed
+    if kind.startswith("court-"):
+        return _download(
+            progress, lambda report: court.sync_court(_folder / "tracker.db", report))
     state = ""
     if kind.startswith("state-"):
         found = _official(place_id, person_id)

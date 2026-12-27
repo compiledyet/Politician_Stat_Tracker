@@ -2,11 +2,11 @@
 
 import json
 import time
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import bridge
 from politician_stat_tracker import (
-    civicgrid, congress_api, fec_api, finances, mapdata, officials, photos, state_bills, sync, votes,
+    civicgrid, congress_api, court, disclosures, fec_api, finances, mapdata, officials, photos, state_bills, sync, votes,
 )
 from politician_stat_tracker.keys import TestResult
 from politician_stat_tracker.net import SyncError
@@ -60,6 +60,25 @@ def vote(number, kind, question, title="A bill to do a thing"):
                 question, title, "Passed", kind, "https://clerk.house.gov/Votes/20261")
 
 
+def ruling(number, name, holding, days_ago, **votes):
+    return {"id": f"2025-{number}", "day": (date.today() - timedelta(days_ago)).isoformat(),
+            "docket": f"25-{number}", "name": name, "holding": holding, "kind": "signed", "cite": "",
+            "url": f"https://example.gov/{number}.pdf", "votes": votes,
+            "wrote": {"Able": "Wrote the opinion of the Court"}, "lineup": "Able, J., delivered it."}
+
+
+JUSTICES = [
+    {"last": last, "name": name, "chief": last == "Able", "since": "2010-08-07",
+     "president": "Pat Example", "state": "Ohio", "born": "1960-04-28", "birthplace": "Dayton, Ohio",
+     "photo": "", "ended": ""}
+    for last, name in (("Able", "Ada Able"), ("Birch", "Ben Birch"))]
+RULINGS = [
+    ruling(2, "Farm v. River", "A farm may use the river.", 5, Able="majority", Birch="dissent"),
+    ruling(1, "Town v. Bridge", "A town must mend its bridge.", 9, Able="majority", Birch="majority")]
+disclosures._data = lambda: {"birch": {"year": 2025, "url": "https://example.gov/report.pdf", "entries": [
+    {"section": "IV", "name": "A law school", "detail": "Speech", "value": "", "notes": []}]}}
+
+
 def fill():
     disagree()
     now = datetime.now(timezone.utc)
@@ -75,6 +94,9 @@ def fill():
             (vote(2, "other", "On Agreeing to the Amendment"), {"A000001": "No"}),
             (vote(3, "passage", "On Passage"), {"A000001": "Not Voting"})])
         store.set_meta("votes_synced_at:House", now.isoformat())
+        store.put_cache("court:justices", JUSTICES)
+        store.put_cache("court:rulings", RULINGS)
+        store.set_meta("court_synced_at", now.isoformat())
         store.put_cache("people:TX", {"people": TEXAS, "committees": COMMITTEES})
         store.put_cache(officials.SYNCED, None)
         store.put_cache(mapdata._cache_key("TX"),
@@ -127,6 +149,8 @@ def slow_votes(_path, _member, report):
 
 sync.sync_members = offline
 votes.sync_member_votes = slow_votes
+court.sync_court = offline
+court.fetch_justice_photo = lambda *_args: None
 photos.fetch_photo = lambda *_args: None
 officials.sync_people = map_offline
 mapdata.sync_outlines = map_offline

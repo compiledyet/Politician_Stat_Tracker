@@ -50,6 +50,9 @@ class Backend(private val app: App) {
     suspend fun drawing(name: String): Drawing = read("drawing", name)!!
     suspend fun searchPlaces(text: String): List<PlaceItem> = read("search_places", text)!!
     suspend fun official(place: String, id: String): OfficialProfile? = read("official", place, id)
+    suspend fun court(): Court = read("court_members")!!
+    suspend fun justice(id: String): OfficialProfile? = read("justice", id)
+    suspend fun justicePhoto(id: String): Photo = read("justice_photo", id)!!
     suspend fun officialPhoto(place: String, id: String): Photo = read("official_photo", place, id)!!
 
     /** `place` is empty for members of Congress. */
@@ -307,6 +310,9 @@ data class Section(
     /** Whether the Senate's statement has to be agreed to before downloading. */
     val senate: Boolean = false,
 )
+
+@Serializable
+data class Court(val status: Status, val justices: List<PlaceItem>)
 
 @Serializable
 data class Statement(

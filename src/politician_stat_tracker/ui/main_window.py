@@ -19,6 +19,7 @@ from ..text import fold
 from ..tables import MEMBERS
 from .bills import BillsTab
 from .committees import CommitteesTab
+from .court_page import CourtPage
 from .donors import DonorsTab
 from .finances import FinancesTab
 from .map_page import MapPage
@@ -29,12 +30,13 @@ from .task import Task
 from .votes import VotesTab
 
 ABOUT = f"""<h3>Politician Stat Tracker {__version__}</h3>
-<p>Public data about members of the U.S. Congress, state officials and mayors. Not affiliated with any government body,
+<p>Public data about members of the U.S. Congress, the Supreme Court,
+state officials and mayors. Not affiliated with any government body,
 party or campaign.</p>
 <p><b>Limits:</b> the data comes from third parties and can be late, incomplete or wrong. Check the
 original source before relying on it.</p>
 <p><b>Use of the data:</b> federal law restricts commercial use of campaign donor records and of
-members' financial disclosure reports.</p>
+members' and justices' financial disclosure reports.</p>
 <p><b>Sources:</b> the congress-legislators project (public domain, CC0), the House Clerk,
 the U.S. Senate, Congress.gov and the Federal Election Commission.<br>
 <b>Map:</b> outlines and districts from the U.S. Census Bureau; state officials and mayors from Open
@@ -42,6 +44,8 @@ States (public domain); optionally, more town leaders from CivicGrid (civicgrid.
 2026 election results from Call the Map (callthemap.com/results, CC BY 4.0), partly compiled by civicAPI
 (civicapi.org) and Wikipedia; town results also from OpenElections (openelections.net) and the
 Minnesota Secretary of State; reduced here to the winner and shares.<br>
+<b>Supreme Court:</b> justices, opinions and photos from supremecourt.gov. Votes are read from the opinions
+by this app; financial reports are from copies posted by Fix the Court (fixthecourt.com).<br>
 <b>Trades</b> come from the House Clerk and the Senate disclosure site, in the ranges members
 report.<br>
 <b>Photos</b> are official portraits from the unitedstates/images project (public domain), the House
@@ -72,6 +76,8 @@ class MainWindow(QMainWindow):
         self.map_holder = QStackedWidget()
         self.map_page: MapPage | None = None  # made when first opened
         self.sections.addTab(self.map_holder, "Map")
+        self.court_page = CourtPage(self.store, self.db_path)
+        self.sections.addTab(self.court_page, "Supreme Court")
         self.sections.currentChanged.connect(self._show_section)
         self.setCentralWidget(self.sections)
 
@@ -309,6 +315,8 @@ class MainWindow(QMainWindow):
     # Map
 
     def _show_section(self, index: int) -> None:
+        if index == self.sections.indexOf(self.court_page):
+            self.court_page.opened()
         if index != self.sections.indexOf(self.map_holder):
             return
         if self.map_page is None:

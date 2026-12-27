@@ -8,13 +8,16 @@ the name of each, its file name, its columns and its records.
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
-from politician_stat_tracker import congress_api, fec_api, finances, officials, state_bills, tables
+from politician_stat_tracker import (
+    congress_api, court, disclosures, fec_api, finances, officials, state_bills, tables,
+)
 from politician_stat_tracker.congress_api import bill_label, bill_link, bill_order
 from politician_stat_tracker.fec_api import TOP, money, tie_note
 from politician_stat_tracker.keys import CONGRESS, FEC, OPEN_STATES, KeyRing, Service
+from politician_stat_tracker.opinions import VOTES
 from politician_stat_tracker.senate_trades import SenateSite
 from politician_stat_tracker.store import Store, is_stale
 from politician_stat_tracker.tables import with_link
@@ -276,6 +279,86 @@ def committees_of_state(store: Store, keys: KeyRing, person, chosen: dict, state
                   "Open the committee's page") for c in found])],
         "tables": [("Committees", f"{person.name} committees",
                     with_link(tables.STATE_COMMITTEES, lambda c: c["url"]), found)],
+    }
+
+
+# The Supreme Court
+
+def _ruling(ruling: dict, side: str, *details: str) -> dict:
+    return entry(ruling["name"], side, ruling["holding"],
+                 dots(ruling["day"], f"No. {ruling['docket']}", *details),
+                 [*court.sides(ruling), court.explain(ruling)], ruling["url"], "Open the opinion")
+
+
+def _newest(chosen: dict) -> tuple[dict, bool]:
+    order = choice("order", "Sort by", [("new", "Newest first"), ("old", "Oldest first")], chosen)
+    return order, order["chosen"] == "new"
+
+
+def rulings(store: Store, chosen: dict) -> dict:
+    synced = court.court_synced_at(store)
+    every = court.rulings(store, date.today())
+    order, newest = _newest(chosen)
+    kind = choice("kind", "Type", [("", "Every type"), *court.KINDS.items()], chosen)
+    shown = [r for r in every if kind["chosen"] in ("", r["kind"])
+             and court.matches(r, chosen.get("search", ""))]
+    shown = shown if newest else shown[::-1]
+    text = court.rulings_text(every, synced)
+    if chosen.get("search") and every:
+        text = f"{len(shown)} of {text}"
+    people = court.justices(store)
+    return {
+        "status": status(court.JOB, synced), "choices": [kind, order], "text": text,
+        "groups": [group([_ruling(r, court.outcome(r)) for r in shown], "", [court.NOTE])],
+        "tables": [("Rulings", "supreme court rulings",
+                    with_link(tables.rulings_by(people, in_file=True), lambda r: r["url"]), shown)],
+    }
+
+
+def justice_votes(store: Store, justice: court.Justice, chosen: dict) -> dict:
+    synced = court.court_synced_at(store)
+    every = court.rulings(store, date.today())
+    order, newest = _newest(chosen)
+    vote = choice("vote", "How they voted", [("", "Any vote"), *VOTES.items()], chosen)
+    shown = [r for r in every
+             if vote["chosen"] in ("", r["votes"].get(justice.last))]
+    shown = shown if newest else shown[::-1]
+    return {
+        "status": status(court.JOB, synced), "choices": [vote, order],
+        "text": court.record_text(every, justice, synced),
+        "groups": [group([
+            _ruling(r, court.vote_of(r, justice), court.outcome(r), court.wrote(r, justice))
+            for r in shown], "", [court.NOTE])],
+        "tables": [("Votes", f"{justice.name} votes",
+                    with_link(tables.votes_of(justice, in_file=True), lambda r: r["url"]), shown)],
+    }
+
+
+def justice_finances(justice: court.Justice, chosen: dict) -> dict:
+    found = disclosures.disclosure(justice)
+    entries = found["entries"] if found else []
+    counts = {key: sum(e["section"] == key for e in entries) for key in disclosures.SECTIONS}
+    section = choice("section", "Section", [("", f"Everything ({len(entries)})")] + [
+        (key, f"{title} ({counts[key]})") for key, title in disclosures.SECTIONS.items()
+        if counts[key]], chosen, front=True)
+    links = [entry("Official database", url=disclosures.OFFICIAL, link="Open the database")]
+    if found:
+        links.insert(0, entry(f"Original report for {found['year']}", url=found["url"],
+                              link="Open the report"))
+    shown = [e for e in entries if section["chosen"] in ("", e["section"])]
+    return {
+        # It comes with the app, so there is nothing to download.
+        "status": {"asOf": "this version of the app", "stale": False, "job": "disclosures",
+                   "canUpdate": False, "needsKey": None},
+        "choices": [section] if entries else [], "text": disclosures.describe_disclosure(found),
+        "groups": [
+            *(group([entry(e["name"], e["value"], "", e["detail"], e["notes"])
+                     for e in shown if e["section"] == key], title)
+              for key, title in disclosures.SECTIONS.items()
+              if any(e["section"] == key for e in shown)),
+            group(links, "Sources", [disclosures.SOURCE_NOTE, disclosures.USE_NOTE])],
+        "tables": [("Financial report", f"{justice.name} financial report", tables.DISCLOSED,
+                    shown)],
     }
 
 

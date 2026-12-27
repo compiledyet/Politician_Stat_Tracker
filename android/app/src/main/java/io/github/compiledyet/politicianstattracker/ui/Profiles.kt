@@ -24,6 +24,7 @@ import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
@@ -55,11 +56,17 @@ fun ProfileHeader(name: String, headline: String, onBack: () -> Unit) {
     }
 }
 
-/** `content` gets a tab's title and whether it is the one the user stopped at. */
+/**
+ * `content` gets a tab's title and whether it is the one the user stopped at. `wanted` is a tab to
+ * turn to.
+ */
 @Composable
-fun ProfileTabs(titles: List<String>, content: @Composable (String, Boolean) -> Unit) {
+fun ProfileTabs(
+    titles: List<String>, wanted: Int? = null, content: @Composable (String, Boolean) -> Unit,
+) {
     val pager = rememberPagerState { titles.size }
     val scope = rememberCoroutineScope()
+    LaunchedEffect(wanted) { wanted?.let { pager.animateScrollToPage(it) } }
     PrimaryScrollableTabRow(pager.targetPage, edgePadding = 0.dp) {
         titles.forEachIndexed { index, title ->
             Tab(pager.targetPage == index, { scope.launch { pager.animateScrollToPage(index) } },

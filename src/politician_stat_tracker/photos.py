@@ -40,7 +40,7 @@ def fetch_photo(folder: Path, member_id: str, client: httpx.Client | None = None
                 problem = error
                 continue
             if image.startswith(JPEG):
-                return _save(image, target)
+                return save_photo(image, target)
     if problem:
         raise problem
     return None
@@ -64,10 +64,10 @@ def fetch_official_photo(
             image = get(http, url, "The photo's website").content
         except MissingError:
             return None
-    return _save(image, target) if image.startswith((JPEG, PNG)) else None
+    return save_photo(image, target) if image.startswith((JPEG, PNG)) else None
 
 
-def _save(image: bytes, target: Path) -> Path:
+def save_photo(image: bytes, target: Path) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_suffix(".part")
     partial.write_bytes(image)
