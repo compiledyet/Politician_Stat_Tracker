@@ -13,8 +13,8 @@ body, party or campaign.
 > **Provided as is.** The software comes with no warranty of any kind, and you use it at your own
 > risk. See the [license](LICENSE).
 
-**Status:** version 0.2. The Open States and CivicGrid lookups have not yet been tried with real keys,
-and the Android app has mostly been tested on virtual phones.
+**Status:** version 0.3 ([what changed](CHANGELOG.md)). The Open States and CivicGrid lookups have not
+yet been tried with real keys, and the Android app has mostly been tested on virtual phones.
 
 ## What it shows
 
@@ -274,7 +274,7 @@ both: every later version must be signed with the same key. Never add the key to
   financial disclosure sites, the [Supreme Court](https://www.supremecourt.gov/),
   [Fix the Court](https://fixthecourt.com/), [OpenFEC](https://api.open.fec.gov/developers/),
   [Open States](https://github.com/openstates/people) (public domain), the
-  [Census Bureau](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html)
+  [Census Bureau](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html),
   [Call the Map](https://www.callthemap.com/results/data) for election results
   ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); partly compiled by
   [civicAPI](https://civicapi.org/) and Wikipedia; town results also from
