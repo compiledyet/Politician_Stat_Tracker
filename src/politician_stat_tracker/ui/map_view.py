@@ -13,6 +13,7 @@ SIZE = 1000  # width of a map in scene units
 LAND, HOVER = QColor("#29313c"), QColor("#35506a")
 CHOSEN = QColor("#2b5f8a")
 BORDER, BACKDROP = QColor("#5b6675"), QColor("#1a1e25")
+EDGE = QColor("#14171c")  # between coloured areas, where BORDER hardly shows
 MAX_ZOOM = 40
 ZOOM_STEP = 1.25
 
@@ -36,24 +37,27 @@ def local_paths(outlines: dict[str, list]) -> dict[str, QPainterPath]:
 
 
 class Area(QGraphicsPathItem):
-    def __init__(self, code: str, name: str, path: QPainterPath, level: int):
+    def __init__(self, code: str, name: str, path: QPainterPath, level: int,
+                 colour: str = ""):
         super().__init__(path)
         self.code = code
         self.chosen = False
+        self.land = QColor(colour) if colour else LAND
+        self.hover = self.land.lighter(125) if colour else HOVER
         self.setToolTip(name)
         self.setAcceptHoverEvents(True)
         self.setZValue(level)
-        pen = QPen(BORDER, 1)
+        pen = QPen(EDGE if colour else BORDER, 1)
         pen.setCosmetic(True)  # the same width at every zoom
         self.setPen(pen)
-        self.setBrush(LAND)
+        self.setBrush(self.land)
 
     def shape(self) -> QPainterPath:
         # The default also counts the border, whose width here is in pixels, not map units.
         return self.path()
 
     def paint_state(self, hovered: bool = False) -> None:
-        self.setBrush(QBrush(CHOSEN if self.chosen else HOVER if hovered else LAND))
+        self.setBrush(QBrush(CHOSEN if self.chosen else self.hover if hovered else self.land))
 
     def hoverEnterEvent(self, event) -> None:
         self.paint_state(hovered=True)
@@ -87,6 +91,7 @@ class MapView(QGraphicsView):
     def show_areas(
         self, paths: dict[str, QPainterPath], names: dict[str, str],
         backdrop: QPainterPath | None = None, above: frozenset[str] | set[str] = frozenset(),
+        colours: dict[str, str] | None = None,
     ) -> None:
         """`backdrop` is drawn behind and cannot be clicked. Areas in `above` go on top."""
         scene = QGraphicsScene(self)
@@ -99,7 +104,8 @@ class MapView(QGraphicsView):
         if backdrop:
             scene.addPath(scale.map(backdrop), QPen(Qt.PenStyle.NoPen), QBrush(BACKDROP))
         for code, path in paths.items():
-            area = Area(code, names[code], scale.map(path), 2 if code in above else 1)
+            area = Area(code, names[code], scale.map(path), 2 if code in above else 1,
+                        (colours or {}).get(code, ""))
             scene.addItem(area)
             self.areas[code] = area
         old = self.scene()

@@ -6,6 +6,7 @@ from PySide6.QtCore import QPointF, Qt
 from PySide6.QtTest import QTest
 
 from politician_stat_tracker import mapdata, officials
+from politician_stat_tracker.election import COLOURS
 from politician_stat_tracker.keys import CIVICGRID, OPEN_STATES
 from politician_stat_tracker.mapdata import atlas
 from politician_stat_tracker.net import SyncError
@@ -227,3 +228,26 @@ def test_failed_downloads_are_explained(app, page, monkeypatch):  # noqa: F811
     wait_for(app, lambda: "Could not reach" in page.status.text())
     assert "list below already works" in page.map_note.text()
     assert page.places.records.rowCount() > 50
+
+
+def test_states_and_counties_have_the_colour_of_the_party_that_won(page):
+    go(page, "TX")
+    page.go_to(None)
+    assert page.map.areas["TX"].brush().color().name() == COLOURS["D"]
+    assert page.map.areas["WY"].brush().color().name() == COLOURS["R"]
+    assert "U.S. Senate, 2026" in page.map.areas["TX"].toolTip()
+    assert "governor" in page.legend.text() and "Democratic" in page.legend.text()
+    go(page, "TX")
+    assert page.map.areas["48201"].brush().color().name() == COLOURS["D"]  # Harris
+    assert page.map.areas["48269"].brush().color().name() == COLOURS["R"]  # King
+    assert "in each county, November 2026" in page.legend.text()
+    go(page, "48201")
+    assert not page.legend.isVisible()  # towns have no results
+
+
+def test_pointing_at_a_coloured_area_keeps_its_colour_afterwards(page):
+    area = page.map.areas["TX"]
+    area.hoverEnterEvent(None)
+    assert area.brush().color().name() != COLOURS["D"]
+    area.hoverLeaveEvent(None)
+    assert area.brush().color().name() == COLOURS["D"]

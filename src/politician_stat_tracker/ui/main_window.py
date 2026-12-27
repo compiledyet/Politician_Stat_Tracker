@@ -38,7 +38,9 @@ members' financial disclosure reports.</p>
 <p><b>Sources:</b> the congress-legislators project (public domain, CC0), the House Clerk,
 the U.S. Senate, Congress.gov and the Federal Election Commission.<br>
 <b>Map:</b> outlines and districts from the U.S. Census Bureau; state officials and mayors from Open
-States (public domain); optionally, more town leaders from CivicGrid (civicgrid.org).<br>
+States (public domain); optionally, more town leaders from CivicGrid (civicgrid.org);
+2026 election results from Call the Map (callthemap.com/results, CC BY 4.0), partly compiled by civicAPI
+(civicapi.org) and Wikipedia, reduced here to the winner and shares.<br>
 <b>Trades</b> come from the House Clerk and the Senate disclosure site, in the ranges members
 report.<br>
 <b>Photos</b> are official portraits from the unitedstates/images project (public domain), the House

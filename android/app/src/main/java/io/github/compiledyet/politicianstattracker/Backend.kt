@@ -267,10 +267,22 @@ data class Drawing(
     val height: Int,
     val backdrop: List<List<Int>>,
     val areas: List<AreaShape>,
+    /** What the colours mean, on maps that have them. */
+    val legend: Legend?,
 )
 
 @Serializable
-data class AreaShape(val id: String, val name: String, val rings: List<List<Int>>)
+data class AreaShape(
+    val id: String, val name: String, val rings: List<List<Int>>,
+    /** Of the party that won here, as #RRGGBB, or empty. */
+    val color: String,
+)
+
+@Serializable
+data class Legend(val text: String, val items: List<LegendItem>)
+
+@Serializable
+data class LegendItem(val name: String, val color: String)
 
 @Serializable
 data class ApiKey(

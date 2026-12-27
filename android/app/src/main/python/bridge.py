@@ -20,6 +20,7 @@ from politician_stat_tracker.civicgrid import everyone_for, lookup_due, sync_lea
 from politician_stat_tracker.keys import (
     CIVICGRID, OPTIONAL_SERVICES, SERVICES, KeyRing, Service, Source, test_key,
 )
+from politician_stat_tracker.election import legend, result
 from politician_stat_tracker.mapdata import PLACE_CODE, Place, atlas, town_outlines
 from politician_stat_tracker.member import STATES, Member, describe, seat_label
 from politician_stat_tracker.net import SyncError
@@ -215,7 +216,10 @@ def place(place_id: str, last_county: str) -> str | None:
             {"id": step.id, "name": step.name}
             for n, step in enumerate(trail) if step and step not in trail[:n]],
         "insideKind": "Towns" if county else "Counties" if here else "States",
-        "inside": [{"id": p.id, "name": p.name, "detail": p.kind} for p in inside],
+        "inside": [
+            {"id": p.id, "name": p.name,
+             "detail": f"{p.kind}  ·  {won.short}" if (won := result(p)) else p.kind}
+            for p in inside],
         "drawing": f"{county.id}:{'towns' if drawn else 'empty'}" if county
         else here.state if here else COUNTRY,
         "note": note,
@@ -248,11 +252,12 @@ def drawing(name: str) -> str:
     """
     places = atlas()
     code, _, towns = name.partition(":")
-    backdrop, above = None, set()
+    backdrop, above, key = None, set(), None
     if code == COUNTRY:
         shown = {c: places.outlines[c] for c in places.outlines if c in STATES and c != "PR"}
         flat = {c: _project(outline, country_projection(c)) for c, outline in shown.items()}
         above = {"DC"}
+        key = legend(None, [places.places[c] for c in shown])
     else:
         here = places.places[code]
         if here.level == "county":
@@ -264,6 +269,7 @@ def drawing(name: str) -> str:
             above = {c for c in shown if len(c) == PLACE_CODE}
         else:
             shown = {p.id: places.outlines[p.id] for p in places.inside(here)}
+            key = legend(here, places.inside(here))
         project = local_projection([*shown.values(), *([backdrop] if backdrop else [])])
         flat = {c: _project(outline, project) for c, outline in shown.items()}
         backdrop = _project(backdrop, project) if backdrop else None
@@ -280,7 +286,11 @@ def drawing(name: str) -> str:
     return json.dumps({
         "name": name, "width": round(width * scale), "height": round(height * scale),
         "backdrop": scaled(backdrop) if backdrop else [],
-        "areas": [{"id": c, "name": places.places[c].name, "rings": scaled(rings)}
+        "legend": key and {
+            "text": key.text,
+            "items": [{"name": name, "color": colour} for name, colour in key.items]},
+        "areas": [{"id": c, "name": places.places[c].name, "rings": scaled(rings),
+                   "color": won.colour if (won := result(places.places[c])) else ""}
                   for c, rings in sorted(flat.items(), key=lambda item: item[0] in above)],
     })
 

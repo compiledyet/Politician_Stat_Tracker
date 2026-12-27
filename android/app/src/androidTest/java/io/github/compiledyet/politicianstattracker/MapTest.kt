@@ -124,4 +124,18 @@ class MapTest : AppTest() {
         see("Download outlines")
         see("Update")
     }
+
+    @Test fun the_map_says_what_its_party_colours_mean() {
+        open()
+        tap("Map")
+        titled("United States")
+        see("The party that won each state")
+        find("harris county tx", "Harris County", "·  Texas")
+        titled("Harris County, Texas")
+        back()
+        titled("Texas")
+        see("The party with the most votes for U.S. Senate")
+        screen.onNodeWithText("Counties (", substring = true).performClick()
+        see("Republican ")
+    }
 }

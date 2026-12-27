@@ -1,17 +1,22 @@
 package io.github.compiledyet.politicianstattracker.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -45,6 +50,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import io.github.compiledyet.politicianstattracker.Legend
 import io.github.compiledyet.politicianstattracker.Official
 import io.github.compiledyet.politicianstattracker.PlaceItem
 import io.github.compiledyet.politicianstattracker.PlaceView
@@ -125,6 +131,27 @@ private fun MapSide(model: MapModel, place: PlaceView, modifier: Modifier) {
             }
             if (place.note.isNotEmpty()) MapNote(model, place)
         }
+        model.map?.legend?.let { MapLegend(it) }
+    }
+}
+
+/** What the map's colours mean. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MapLegend(legend: Legend) {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            legend.items.forEach { item ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(12.dp).background(areaColor(item.color))
+                        .border(1.dp, MaterialTheme.colorScheme.outline))
+                    Text(item.name, Modifier.padding(start = 6.dp),
+                        style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+        Text(legend.text, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall)
     }
 }
 

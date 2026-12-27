@@ -39,7 +39,9 @@ fun SettingsScreen(onKeys: () -> Unit, onLicenses: () -> Unit) {
             "original source before relying on it.")
         Text("Sources: the congress-legislators project (public domain, CC0), the House Clerk, " +
             "the U.S. Senate and both chambers' financial disclosure sites. State officials and mayors are from Open States (public domain). Maps " +
-            "are from the U.S. Census Bureau. With a key: Congress.gov, OpenFEC, Open States and " +
+            "are from the U.S. Census Bureau. Election results of 2026 are from Call the Map " +
+            "(callthemap.com/results, CC BY 4.0), partly compiled by civicAPI (civicapi.org) and " +
+            "Wikipedia, reduced here to the winner and shares. With a key: Congress.gov, OpenFEC, Open States and " +
             "CivicGrid.")
         Text("Photos of members are official portraits from the unitedstates/images project (public " +
             "domain), the House Clerk and the Biographical Directory. Photos of state officials come " +

@@ -10,7 +10,7 @@ PACKAGE = ROOT / "src" / "politician_stat_tracker"
 NAME = "PoliticianStatTracker"
 
 datas = [
-    (str(PACKAGE / "data" / "map.json.gz"), "politician_stat_tracker/data"),
+    (str(PACKAGE / "data" / "*.json.gz"), "politician_stat_tracker/data"),
     (str(PACKAGE / "ui" / "arrow.svg"), "politician_stat_tracker/ui"),
     (str(PACKAGE / "ui" / "icon.ico"), "politician_stat_tracker/ui"),
     (str(ROOT / "LICENSE"), "licenses"),

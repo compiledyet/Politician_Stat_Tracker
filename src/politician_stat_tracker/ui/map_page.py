@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..civicgrid import everyone_for, lookup_due, sync_leader
+from ..election import legend, result
 from ..keys import CIVICGRID, KeyRing
 from ..mapdata import PLACE_CODE, Place, atlas, sync_outlines, town_outlines
 from ..member import STATES, Member
@@ -22,7 +23,7 @@ from ..officials import Official, officials_for, people_synced_at, sync_people
 from ..store import Store, is_stale
 from ..text import fold
 from ..tables import OFFICIALS
-from .map_view import MapView, country_path, local_paths
+from .map_view import BORDER, MapView, country_path, local_paths
 from .official_profile import OfficialProfile
 from .table import Column, RecordTable, export_csv
 from .task import Task
@@ -39,7 +40,9 @@ class PlaceTable(RecordTable):
         super().__init__([
             Column("Place", lambda p: p.name, lambda p: fold(p.name), stretch=True),
             Column("Type", lambda p: p.kind, width=150),
-            Column("In", lambda p: atlas().where(p), width=170),
+            Column("In", lambda p: atlas().where(p), width=130),
+            Column("Voted, 2026", lambda p: (r := result(p)) and r.short or "",
+                   lambda p: (r.party, -r.share) if (r := result(p)) else ("~", 0), 135),
         ])
         self.setAccessibleName("Places")
         self._changed = 0.0
@@ -140,6 +143,9 @@ class MapPage(QWidget):
             row.addWidget(button)
         row.addStretch()
 
+        self.legend = QLabel()
+        self.legend.setObjectName("muted")
+        self.legend.setWordWrap(True)
         self.map_note = QLabel()
         self.map_note.setObjectName("muted")
         self.map_note.setWordWrap(True)
@@ -151,6 +157,7 @@ class MapPage(QWidget):
         above.setContentsMargins(0, 0, 0, 0)
         above.addLayout(bar)
         above.addWidget(self.map, 1)
+        above.addWidget(self.legend)
         above.addWidget(self.territories)
         above.addWidget(self.map_note)
         split = QSplitter(Qt.Orientation.Vertical)
@@ -305,15 +312,34 @@ class MapPage(QWidget):
                 self._draw_county(towns or {})
             elif state:
                 counties = self.atlas.inside(self.place)
-                self.map.show_areas(
-                    local_paths({p.id: self.atlas.outlines[p.id] for p in counties}),
-                    {p.id: p.name for p in counties})
+                self._show_results(
+                    local_paths({p.id: self.atlas.outlines[p.id] for p in counties}), counties)
             else:
                 states = [c for c in self.atlas.outlines if c in STATES and c != "PR"]
-                self.map.show_areas(
+                self._show_results(
                     {c: country_path(c, self.atlas.outlines[c]) for c in states},
-                    {c: STATES[c] for c in states}, above={"DC"})
+                    [self.atlas.places[c] for c in states], above={"DC"})
+            self._show_legend()
         self.map.choose(self.place.id if self.place else None)
+
+    def _show_results(self, paths: dict, places: list[Place], **options) -> None:
+        """Draw areas in the colour of the party that won them."""
+        won = {p.id: found for p in places if (found := result(p))}
+        self.map.show_areas(
+            paths, {p.id: f"{p.name}\n{won[p.id].full}" if p.id in won else p.name for p in places},
+            colours={code: found.colour for code, found in won.items()}, **options)
+
+    def _show_legend(self) -> None:
+        inside = self.atlas.inside(self.place)
+        # The territories are buttons, not part of the map.
+        key = legend(self.place, [p for p in inside if self.place or p.id in self.map.areas])
+        self.legend.setVisible(key is not None)
+        if key:
+            swatches = "&nbsp;&nbsp; ".join(
+                f'<span style="color: {colour or BORDER.name()}; font-size: 14pt">'
+                f'{"■" if colour else "□"}</span> {name}'
+                for name, colour in key.items)
+            self.legend.setText(f"{swatches}<br>{key.text}" if swatches else key.text)
 
     def _draw_county(self, outlines: dict[str, list]) -> None:
         towns = {p.id: p for p in self.atlas.inside(self.county) if p.id in outlines}

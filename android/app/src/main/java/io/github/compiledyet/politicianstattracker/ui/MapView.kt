@@ -40,16 +40,21 @@ import io.github.compiledyet.politicianstattracker.Drawing
 import kotlin.math.cos
 import kotlin.math.sin
 
-private val Land = Color(0xFF29313C)
+val Land = Color(0xFF29313C)
 private val Chosen = Color(0xFF2B5F8A)
 private val Border = Color(0xFF5B6675)
+private val Edge = Color(0xFF14171C) // between coloured areas, where Border hardly shows
 private val Backdrop = Color(0xFF1A1E25)
 private const val MAX_ZOOM = 40f
 private const val ZOOM_STEP = 1.6f
 private const val UNIT = 100f // of the drawing, in one unit here, so that floats stay exact enough
 
+/** "#RRGGBB", or the plain colour of land for an empty text. */
+fun areaColor(hex: String) =
+    if (hex.isEmpty()) Land else Color(0xFF000000 or hex.drop(1).toLong(16))
+
 class MapShapes(drawing: Drawing) {
-    class Area(val id: String, private val rings: List<List<Int>>) {
+    class Area(val id: String, private val rings: List<List<Int>>, val color: Color) {
         val path = pathOf(rings)
         val bounds: Rect = path.getBounds()
 
@@ -79,7 +84,8 @@ class MapShapes(drawing: Drawing) {
     val name = drawing.name
     val size = Size(drawing.width / UNIT, drawing.height / UNIT)
     val backdrop = pathOf(drawing.backdrop)
-    val areas = drawing.areas.map { Area(it.id, it.rings) }
+    val areas = drawing.areas.map { Area(it.id, it.rings, areaColor(it.color)) }
+    val legend = drawing.legend
 
     /** The top area at a point, or failing that within `reach` of it: fingers are not exact. */
     fun at(point: Offset, reach: Float): Area? {
@@ -169,8 +175,8 @@ fun MapView(map: MapShapes, chosen: String?, modifier: Modifier = Modifier, onTa
                 drawPath(map.backdrop, Backdrop)
                 drawPath(map.backdrop, Border, style = line)
                 for (area in map.areas) if (visible.overlaps(area.bounds)) {
-                    drawPath(area.path, if (area.id == chosen) Chosen else Land)
-                    drawPath(area.path, Border, style = line)
+                    drawPath(area.path, if (area.id == chosen) Chosen else area.color)
+                    drawPath(area.path, if (area.color == Land) Border else Edge, style = line)
                 }
             }
         }

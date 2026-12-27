@@ -6,7 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-/** The desktop app's colours. Parties have none, so that no colour looks like a judgement. */
+/** The desktop app's colours. Only the map gives parties colours. */
 private val Colours = darkColorScheme(
     primary = Color(0xFF7DBDF0),
     onPrimary = Color(0xFF0C2A40),

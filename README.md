@@ -47,6 +47,11 @@ Members of Congress open in the Congress tab. State legislators have an overview
 bills; other officials have an overview. **Most towns have no mayor listed, and no free national
 source covers council members or county officials.** The app says so where data is missing.
 
+States and counties have the color of the party that won there in the November 2026 election, and the
+map names the race it shows: U.S. Senate, or governor where there was no Senate race, or all U.S.
+House votes together where there was neither. Point at a place, or see the list, for the percentages.
+Towns have no color, as results are not published by town.
+
 Drag to move the map, and use the mouse wheel or the buttons to zoom. The list of places below the
 map does the same job from the keyboard: press Enter to open one. **Export CSV** saves the officials
 shown for a place.
@@ -153,7 +158,8 @@ python packaging/smoke_test.py dist/PoliticianStatTracker.exe
 ```
 
 `packaging/make_map_data.py` rebuilds the shipped map data when the Census Bureau publishes new
-boundaries. It also explains what to review by hand.
+boundaries. It also explains what to review by hand. `packaging/make_election_data.py` rebuilds the
+election results, for later counts or the next election.
 
 The Linux build makes `PoliticianStatTracker-x86_64.AppImage`. Make it executable with `chmod +x`. If
 it reports that FUSE is missing, run it with `--appimage-extract-and-run`. The Linux version has not
@@ -209,6 +215,13 @@ both: every later version must be signed with the same key. Never add the key to
   Florida, Louisiana, North Carolina, Ohio, Tennessee, Texas and Utah). From January 3, 2027, the map
   lists all House members of those states until its lines are updated. Some states may also have
   changed their legislative districts.
+- The map's colors show who won one race, not which party runs a place. Shares are of all votes
+  counted. In Indiana, Missouri, North Dakota, Utah and Washington they add up every U.S. House race,
+  which can differ from who won most seats. The results were read on December 26, 2026, and some
+  states had not certified theirs. The county figures of Kansas and Ohio are from an earlier count with
+  about 98% of the votes, so very close counties there could be wrong.
+- Alaska counts votes by state House district, so its boroughs have no color. Neither do Kalawao County,
+  Hawaii, D.C. and the territories, which the source does not cover.
 - Some districts are not on the Census map, such as New Hampshire's floterial districts and Maine's
   tribal seats. Those legislators are listed only on the state's page.
 - Towns are places with their own government, including townships where they have one. Connecticut
@@ -228,6 +241,9 @@ both: every later version must be signed with the same key. Never add the key to
   financial disclosure sites, [OpenFEC](https://api.open.fec.gov/developers/),
   [Open States](https://github.com/openstates/people) (public domain), the
   [Census Bureau](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html)
+  [Call the Map](https://www.callthemap.com/results/data) for election results
+  ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); partly compiled by
+  [civicAPI](https://civicapi.org/) and Wikipedia; reduced here to the winner and shares)
   and, optionally, [CivicGrid](https://www.civicgrid.org/).
 
 ## License
