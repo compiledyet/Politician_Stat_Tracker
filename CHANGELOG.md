@@ -28,7 +28,6 @@ Everything new since 0.1.0. Version 0.2.0 was never released.
 
 ### Known limits
 
-- The Open States and CivicGrid lookups have not yet been tried with real keys.
 - The Linux version has not been tested since the map was added, and has no download.
 - The election results and the justices' financial reports come with the app, and change only with a
   new version.

@@ -13,8 +13,7 @@ body, party or campaign.
 > **Provided as is.** The software comes with no warranty of any kind, and you use it at your own
 > risk. See the [license](LICENSE).
 
-**Status:** version 0.3 ([what changed](CHANGELOG.md)). The Open States and CivicGrid lookups have not
-yet been tried with real keys, and the Android app has mostly been tested on virtual phones.
+**Status:** version 0.3 ([what changed](CHANGELOG.md)).
 
 ## What it shows
 
